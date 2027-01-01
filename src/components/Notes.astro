@@ -1,8 +1,51 @@
 ---
-// Phase 3 fills this in from /admin.
+// functions/media.ts fills this in from the notes written in /admin.
 ---
-<div class="panel"><p class="mid">Nothing written yet</p><p>A few lines will turn up here when something comes to mind.</p></div>
+<div class="panel notes" data-live="notes"><p class="muted">The notes can't be reached right now.</p></div>
+
+<script>
+  import { send } from '../scripts/send';
+
+  const key = (id: string) => `cheers-${id}`;
+  const remembered = (id: string) => { try { return localStorage.getItem(key(id)); } catch { return null; } };
+  const remember = (id: string) => { try { localStorage.setItem(key(id), '1'); } catch { /* private browsing */ } };
+
+  document.querySelectorAll<HTMLButtonElement>('[data-cheer]').forEach((button) => {
+    const id = button.dataset.cheer!;
+    const done = () => {
+      button.textContent = 'Cheers sent';
+      button.disabled = true;
+    };
+    if (remembered(id)) return done();
+    const status = document.createElement('p');
+    status.className = 'muted';
+    status.setAttribute('role', 'status');
+    button.after(status);
+    button.disabled = false;
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      status.textContent = '';
+      const problem = await send('/api/cheers', { note: Number(id) });
+      if (problem) {
+        status.textContent = problem;
+        button.disabled = false;
+        return;
+      }
+      remember(id);
+      done();
+    });
+  });
+</script>
 
 <style>
-  .mid { margin-bottom: 6px; }
+  .notes :global(article) { display: flex; flex-wrap: wrap; gap: 8px 32px; padding: 20px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  .notes :global(article:first-child) { padding-top: 4px; }
+  .notes :global(article:last-child) { padding-bottom: 4px; border-bottom: 0; }
+  .notes :global(article > :first-child) { flex: 0 0 160px; }
+  .notes :global(article > :last-child) { flex: 1 1 320px; min-width: 0; }
+  .notes :global(.mid + p) { margin-top: 6px; }
+  .notes :global(p + p) { margin-top: 10px; }
+  .notes :global(button) { margin-top: 12px; min-height: var(--tap); padding: 0 20px; border: 2px solid var(--accent); border-radius: var(--radius-small); background: transparent; color: var(--ink); font: 600 15px var(--body); cursor: pointer; }
+  .notes :global(button:disabled) { border-color: var(--line); }
+  @media (max-width: 480px) { .notes :global(article > *) { flex-basis: 100% !important; } }
 </style>

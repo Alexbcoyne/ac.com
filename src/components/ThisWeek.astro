@@ -1,22 +1,47 @@
 ---
-// Phase 3 fills this in from the sessions logged in /admin.
+// functions/index.ts fills in the data-live parts from the sessions logged in /admin.
+// What is written here shows only if the database can't be reached.
+import { rings, WEEK_TARGET } from '../lib/render';
 ---
 <div class="panel week">
   <div class="text">
-    <h2 class="title">This week: <span data-count>-</span> of 3</h2>
+    <h2 class="title">This week: <span data-live="week-count">?</span> of {WEEK_TARGET}</h2>
     <p class="muted">The 2027 rule: three sessions a week, run, ride or gym. A missed week resets nothing, just go again.</p>
-    <p class="muted" data-state>The session log isn't switched on yet.</p>
+    <p class="muted" data-live="week-text">The session log can't be reached right now.</p>
   </div>
-  <div class="rings" aria-hidden="true"><span></span><span></span><span></span></div>
-  <button type="button" disabled>Tell Alex to get out</button>
+  <div class="rings" aria-hidden="true" data-live="week-rings" set:html={rings(0)} />
+  <div class="nudge">
+    <button type="button" data-nudge disabled>Tell Alex to get out</button>
+    <p class="muted" role="status" data-nudge-status></p>
+  </div>
 </div>
+
+<script>
+  import { send } from '../scripts/send';
+
+  const button = document.querySelector<HTMLButtonElement>('[data-nudge]')!;
+  const status = document.querySelector<HTMLElement>('[data-nudge-status]')!;
+  button.disabled = false;
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    status.textContent = '';
+    const problem = await send('/api/nudge');
+    button.textContent = problem ? 'Tell Alex to get out' : 'Nudge sent';
+    button.disabled = !problem;
+    status.textContent = problem ?? 'Alex has been told.';
+  });
+</script>
 
 <style>
   .week { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; border-color: var(--accent); }
   .text { flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px; }
   .rings { display: flex; gap: 12px; }
-  .rings span { width: 56px; height: 56px; border-radius: 50%; border: 3px dashed var(--muted); }
+  .rings :global(span) { width: 56px; height: 56px; border-radius: 50%; border: 3px dashed var(--muted); }
+  .rings :global(.done) { border: 3px solid var(--accent); background: var(--accent); }
+  .nudge { display: flex; flex-direction: column; align-items: center; max-width: 240px; text-align: center; }
+  .nudge p:not(:empty) { margin-top: 8px; }
   button { min-height: 52px; padding: 0 28px; border: 0; border-radius: var(--radius-small); background: var(--accent); color: var(--bg); font: 800 22px var(--display); cursor: pointer; }
   button:disabled { background: var(--line); color: var(--ink); }
-  @media (max-width: 480px) { .text { flex-basis: 100%; } button { width: 100%; } }
+  @media (max-width: 480px) { .text { flex-basis: 100%; } .nudge { flex: 1 1 100%; max-width: none; align-items: stretch; } }
 </style>
