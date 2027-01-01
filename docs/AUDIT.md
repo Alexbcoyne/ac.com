@@ -20,7 +20,7 @@ confirmed in the Cloudflare dashboard.
 | Ping Alex | `functions/api/slack/ping-alex.js` | Live, in use | Becomes the nudge in phase 3 |
 | AC AI | `ai/index.html`, `functions/api/ai/*` | Live page, API returns 502: Pi disconnected | Left out for now |
 | Health check | `health-check.html`, `functions/api/health-*` | Live, working | Left out for now |
-| Bar templates | `templates/index.html`, `functions/templates/[[path]].js` | Separate site, see below | Untouched |
+| Bar templates | `templates/index.html`, `functions/templates/[[path]].js` | Separate site, see below | Removed at the owner's request |
 
 Tests: 6 Spotify tests pass. 6 older Strava and Slack tests fail because they expect behaviour the
 code no longer has. They go when the code they cover goes.
@@ -38,10 +38,14 @@ code no longer has. They go when the code they cover goes.
 |---|---|---|
 | Domain | alexandercoyne.com | templates.alexandercoyne.com (from a code comment) |
 | Deploys from | this repo, including branches | this repo, including branches |
-| Production branch | `main` (inferred) | `main` (inferred) |
-| Build command | none (inferred) | to confirm |
-| Output folder | repo root (inferred: `/README.md` is served live) | `templates` (inferred) |
-| Root folder | to confirm | to confirm |
+| Production branch | `main` | `main` (inferred) |
+| Build command | blank | not checked |
+| Output folder | blank, so the repo root | not checked |
+| Root folder | blank | not checked |
+
+The `ac-com` column was confirmed from the dashboard on 1 January 2027. `ac-templates` is being
+retired: its files are gone from `rebuild`, and the owner deletes the Cloudflare project and its
+DNS record.
 
 ### Variables the code reads
 Names only. Whether each is set, and for which environment, is to confirm.
@@ -71,8 +75,16 @@ The build command and output folder in the dashboard apply to every branch. Prop
 With that file, bindings and plain variables are set in the file instead of the dashboard for
 builds from that branch. Secrets stay in the dashboard.
 
-Check first: if `ac-templates` also uses the repo root as its root folder, it would read the same
-Wrangler file. In that case its root folder should become `templates`, or we use another approach.
+At launch this applies to production too. Plain "Text" variables set in the dashboard stop applying,
+and so does the KV binding. Several are set as Text today, including `SLACK_BOT_TOKEN`. Before
+merging, save every variable the rebuild keeps as a Secret, and list the bindings in the file.
+
+## Map data
+`src/data/counties.json` is a simplified drawing of the 32 counties. The Republic comes from Ordnance
+Survey Ireland (CC BY 4.0) and the outline of the North from OSNI (Open Government Licence), both
+through github.com/brendanjodowd/maps. The county lines inside the North are approximate: they group
+Natural Earth districts (public domain), split along the Lagan and the Newry canal. 41 northern towns
+were checked to fall in the right county. Swap in OSNI's own county boundaries if the file can be had.
 
 ## Security and privacy
 
@@ -101,4 +113,4 @@ site were given to the owner directly.
 - Point Slack's event URL at the new endpoint, or keep `/api/slack/tictactoe-webhook`.
 - Copy the tic-tac-toe score at switchover.
 - Set production secrets before merging.
-- Check templates.alexandercoyne.com still works after the merge.
+- Save the variables the rebuild keeps as Secrets, and list bindings in `wrangler.jsonc`.
