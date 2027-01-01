@@ -9,7 +9,8 @@ const { path } = Astro.props;
     {pages.map((p) => (
       <li><a class="page" href={p.href} aria-current={path === p.href ? 'page' : undefined}>{p.label}</a></li>
     ))}
-    <li><a class="out" href={`mailto:${site.email}`}>Email</a></li>
+    {/* Cloudflare would otherwise hide the address behind a script. */}
+    <li><Fragment set:html="<!--email_off-->" /><a class="out" href={`mailto:${site.email}`}>Email</a><Fragment set:html="<!--/email_off-->" /></li>
     <li><a class="out" href={site.linkedin}>LinkedIn</a></li>
   </ul>
 </nav>

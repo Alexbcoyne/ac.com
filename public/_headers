@@ -1,0 +1,7 @@
+# For files that skip Functions. Pages and API answers get theirs from server/headers.ts.
+/*
+  X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=31536000
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
