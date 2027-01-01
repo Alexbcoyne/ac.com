@@ -22,21 +22,29 @@ database and secrets. Never paste a secret into the repo or a chat.
 | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | from the app in the Spotify developer dashboard |
 | `SPOTIFY_REFRESH_TOKEN` | see "Spotify sign-in" below |
 | `SLACK_HEALTH_WEBHOOK_URL` | optional: where to say that Spotify has signed the site out |
+| `SLACK_BOT_TOKEN`, `SLACK_CHANNEL_ID`, `SLACK_USER_ID` | the same as production, for tic-tac-toe. The channel must be its ID, which starts with C, not its name |
 
 ## At launch, for production
 1. **Sign-in for `/admin`.** Zero Trust > Access controls > Applications: add a self-hosted application
    for `alexandercoyne.com`, path `admin`, with an Allow policy for your email only. It covers
    everything under `/admin`, including the admin API. Its AUD tag goes in production's `ACCESS_AUD`.
-2. **Production secrets.** All of the above, plus the two below. The Strava ones and
-   `SPOTIFY_CLIENT_ID` are saved as Text today: change them to Secret, or they stop applying. Spotify's
+2. **Production secrets.** All of the above, plus the one below. The Strava ones,
+   `SPOTIFY_CLIENT_ID` and the three tic-tac-toe ones are saved as Text today: change them to Secret, or
+   they stop applying. Spotify's
    `REFRESH_TOKEN` is now called `SPOTIFY_REFRESH_TOKEN`, so add it under the new name.
    - `SLACK_SIGNING_SECRET`: Slack app > Basic Information.
-   - `SLACK_USER_ID`: Slack profile > Copy member ID.
 3. **The `/best` command.** Slack app > Slash Commands > Create: command `/best`, request URL
    `https://alexandercoyne.com/api/slack/best`, then reinstall the app. It can't be tried on a preview,
    because the preview's sign-in page stops Slack.
+4. **Tic-tac-toe.** The Slack app keeps sending replies to the same address, so nothing changes there.
+   Without `SLACK_SIGNING_SECRET`, Alex's replies are refused. Just before launch, check the score on the
+   live site. If it is no longer Alex 3, World 0, Draws 5, change `START` in `server/game.ts`.
 
 ## How it behaves
+- On a preview, a tic-tac-toe move posts to the real Slack channel, but the reply goes to the live site's
+  game, because the preview's sign-in page stops Slack. So don't reply to those.
+- A finished game stays up for 10 seconds, then the board clears by itself. If Slack refuses the message
+  about a move, the move is taken back so the game can't get stuck.
 - Changed secrets only apply to new deployments. For Preview, retry the newest deployment on the `rebuild`
   branch. Until launch, don't retry one on `main`: it fails with `Output directory "dist" not found`. The
   live site stays up when that happens.
@@ -48,6 +56,20 @@ database and secrets. Never paste a secret into the repo or a chat.
 - Visitor addresses are stored only as salted hashes, for 10 minutes (nudge) or a day (cheers). Expired
   ones are removed the next time anyone presses a button.
 - If the database is down, pages still load, with the built-in bests and a short message elsewhere.
+
+## Connecting a Raspberry Pi
+After launch, on each Pi. The preview's sign-in page stops them too.
+
+1. Make a token: `openssl rand -hex 32`. Save it in Cloudflare as the secret `PI1_TOKEN` or `PI2_TOKEN`,
+   then redeploy.
+2. On the Pi, save the same token where only you can read it:
+   `mkdir -p ~/.config && (umask 077; cat > ~/.config/ac-heartbeat)`, paste it, press Return, then Ctrl-D.
+3. Copy `pi/heartbeat.py` to the Pi's home folder. `python3 ~/heartbeat.py --show` prints what it would
+   send, and `python3 ~/heartbeat.py` sends it. No message means it worked.
+4. Run `crontab -e` and add `* * * * * /usr/bin/python3 $HOME/heartbeat.py`
+
+Each Pi reports once a minute and shows as offline after three missed reports. Only the latest report is
+kept: temperature, CPU, memory, disk, uptime and load. The site ignores anything else it is sent.
 
 ## Spotify sign-in
 Needed once per environment, then every six months, when Spotify signs the site out. Needs only a

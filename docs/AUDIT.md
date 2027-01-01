@@ -58,7 +58,7 @@ Names only. Whether each is set, and for which environment, is to confirm.
 | `SLACK_BOT_TOKEN`, `SLACK_CHANNEL_ID`, `SLACK_USER_ID` | Tic-tac-toe | Keep |
 | `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `STRAVA_REFRESH_TOKEN` | Strava | Keep, for the weekly count |
 | `PI_AI_HOST`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`, `AC_AI_API_KEY` | AC AI | Remove at launch |
-| `TICTACTOE_KV` (KV binding) | Tic-tac-toe | Copy the score to D1, then remove |
+| `TICTACTOE_KV` (KV binding) | Tic-tac-toe | Remove at launch. The rebuild starts from its score |
 | `HEALTH_TOGGLE_KV` (KV binding) | Health check | Remove at launch |
 
 New: `SLACK_SIGNING_SECRET`, `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `PI1_TOKEN`, `PI2_TOKEN`, a D1
