@@ -32,14 +32,14 @@ Nav: Home, Fitness, Media, Tech, Games, Email, LinkedIn. Use real routes, not ta
 | `/media` | Music and films, Notes |
 | `/tech` | Pi corner |
 | `/games` | Tic-tac-toe |
-| `/admin` | not in the design: private entry page, plain styling |
+| `/admin` | not in the design: private page for writing notes, plain styling |
 
 ## Data
 | Feature | Source |
 |---|---|
 | Dials, monthly chart, counties, countries, globe totals | static JSON built from the owner's Strava bulk data export; start with the numbers in the design |
 | Bests table | D1, updated by a Slack command; starts with the numbers in the design |
-| This week (N of 3) | sessions entered in `/admin`, D1; week starts Monday, Europe/Dublin; two in one day count as two |
+| This week (N of 3) | counted from Strava, see below; week starts Monday, Europe/Dublin; two in one day count as two |
 | Nudge button | Slack webhook, server side |
 | Notes and "Cheers to that" | notes entered in `/admin`; cheers counted in D1 |
 | Now playing, top artists/tracks (4 weeks, 6 months, 1 year) | Spotify |
@@ -50,8 +50,11 @@ Nav: Home, Fitness, Media, Tech, Games, Email, LinkedIn. Use real routes, not ta
 Replace every `[placeholder]` with real data or an honest empty state. Never invent content.
 
 ## Integration rules
-**Strava.** No Strava API on the public site: its terms limit display of a user's data to
-that user. Show no routes or start times, and places only by county and country.
+**Strava.** No Strava API on the public site, with one exception chosen by the owner on 1 January
+2027, knowing that Strava's terms limit display of a user's data to that user: the weekly count.
+Show only how many runs, rides and gym sessions. Never fetch or show more on the site, leave out
+virtual and private activities, and cache for 15 minutes. Show no routes or start times, and places
+only by county and country.
 
 **Spotify.** Needs Premium. Check each endpoint is still available in Development Mode.
 Follow attribution rules. Refresh token stored as a secret. Cache responses. Do not store plays.

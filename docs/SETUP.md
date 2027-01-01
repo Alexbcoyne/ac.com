@@ -18,12 +18,14 @@ database and secrets. Never paste a secret into the repo or a chat.
 | `ACCESS_TEAM_DOMAIN` | `https://<team>.cloudflareaccess.com` |
 | `ACCESS_AUD` | the AUD tag from step 3 |
 | `SLACK_WEBHOOK_URL` | the Slack webhook the site uses today |
+| `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `STRAVA_REFRESH_TOKEN` | the same as production |
 
 ## At launch, for production
 1. **Sign-in for `/admin`.** Zero Trust > Access controls > Applications: add a self-hosted application
    for `alexandercoyne.com`, path `admin`, with an Allow policy for your email only. It covers
    everything under `/admin`, including the admin API. Its AUD tag goes in production's `ACCESS_AUD`.
-2. **Production secrets.** The three above, plus:
+2. **Production secrets.** All of the above, plus the two below. The Strava ones are saved as Text
+   today: change them to Secret, or they stop applying.
    - `SLACK_SIGNING_SECRET`: Slack app > Basic Information.
    - `SLACK_USER_ID`: Slack profile > Copy member ID.
 3. **The `/best` command.** Slack app > Slash Commands > Create: command `/best`, request URL
@@ -31,6 +33,10 @@ database and secrets. Never paste a secret into the repo or a chat.
    because the preview's sign-in page stops Slack.
 
 ## How it behaves
+- The weekly count comes from Strava and is cached for 15 minutes. If Strava fails, the last count is
+  used for up to a day, then the page says Strava can't be reached.
+- If Strava replaces the refresh token, the new one is kept in the database, encrypted. Preview and
+  production share one token, so if one of them loses access, save a new token in both.
 - `/admin` refuses everyone if `ACCESS_TEAM_DOMAIN` or `ACCESS_AUD` is missing or wrong.
 - Visitor addresses are stored only as salted hashes, for 10 minutes (nudge) or a day (cheers). Expired
   ones are removed the next time anyone presses a button.

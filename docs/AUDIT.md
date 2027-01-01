@@ -56,7 +56,7 @@ Names only. Whether each is set, and for which environment, is to confirm.
 | `REFRESH_TOKEN` | Spotify | Renamed `SPOTIFY_REFRESH_TOKEN` |
 | `SLACK_WEBHOOK_URL`, `SLACK_HEALTH_WEBHOOK_URL` | Ping, alerts | Keep the first |
 | `SLACK_BOT_TOKEN`, `SLACK_CHANNEL_ID`, `SLACK_USER_ID` | Tic-tac-toe | Keep |
-| `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `STRAVA_REFRESH_TOKEN` | Strava | Remove at launch |
+| `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `STRAVA_REFRESH_TOKEN` | Strava | Keep, for the weekly count |
 | `PI_AI_HOST`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`, `AC_AI_API_KEY` | AC AI | Remove at launch |
 | `TICTACTOE_KV` (KV binding) | Tic-tac-toe | Copy the score to D1, then remove |
 | `HEALTH_TOGGLE_KV` (KV binding) | Health check | Remove at launch |
@@ -104,7 +104,7 @@ hard-coded in `functions/api/tictactoe.js`. It is not a secret, but it moves to 
 The repo is public, so this lists requirements only. Details of anything still open on the live
 site were given to the owner directly.
 
-1. No Strava API, routes or maps of activities anywhere.
+1. No routes or maps of activities anywhere. The Strava API only for the weekly count (see SPEC).
 2. Verify Slack's signature and the sender's user ID on every incoming Slack request.
 3. Drop `tictactoe/alex-move`. Reset finished games on the server, not from the browser.
 4. Validate and rate limit every endpoint that writes or calls out. The nudge takes no text.
