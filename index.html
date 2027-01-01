@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Alexander Coyne | Computing & IT Undergraduate</title>
   <link rel="stylesheet" href="style.css">
-  <!-- Leaflet (OpenStreetMap) will be lazy-loaded when the map enters the viewport -->
 </head>
 <body>
   <main class="snap-scroll-container">
@@ -84,9 +83,6 @@
     <div id="strava">
       <div class="strava-grid">
         <div class="strava-main">
-          <div class="strava-map">
-            <div id="map"></div>
-          </div>
           <div class="run-details">
             <p id="runName">Loading...</p>
             <p id="runStats"></p>
@@ -175,30 +171,6 @@
         __albumEl.alt = 'No music playing';
       };
     }
-  // Map and route layer placeholders used by loadStrava
-  let map;
-  let routeLayer = null;
-  const routeLayerId = 'route-layer';
-    
-  // Lazy-load Leaflet JS and CSS when needed (free OpenStreetMap tiles)
-  function loadLeafletLib() {
-    if (typeof window.L !== 'undefined') return Promise.resolve();
-    return new Promise((resolve, reject) => {
-      const css = document.createElement('link');
-      css.rel = 'stylesheet';
-      css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-      css.onload = () => {};
-      css.onerror = () => {};
-      document.head.appendChild(css);
-
-      const script = document.createElement('script');
-      script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-      script.async = true;
-      script.onload = () => resolve();
-      script.onerror = (e) => reject(new Error('Failed to load Leaflet script'));
-      document.head.appendChild(script);
-    });
-  }
   async function loadSpotify() {
       try {
         const res = await fetch('/api/spotify');
@@ -470,122 +442,11 @@ function renderStravaData(data) {
     document.getElementById("gymStreak").textContent = data.gymStreak || '0';
     document.getElementById("otherStreak").textContent = data.otherStreak || '0';
 
-  // If we have polyline data, lazily load Leaflet and draw the route when the map element is visible
-    const mapEl = document.getElementById('map');
-    if (data.polyline && mapEl) {
-      const renderRoute = async () => {
-        try {
-          if (typeof L === 'undefined') {
-            await loadLeafletLib();
-          }
-
-          if (!map) {
-            map = L.map('map', {
-              zoomSnap: 0.1,
-              zoomDelta: 0.5
-            });
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-              attribution: '&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
-            }).addTo(map);
-
-            // Add resize handler to update map when container size changes
-            const resizeObserver = new ResizeObserver(() => {
-              map.invalidateSize();
-              if (routeLayer) {
-                map.fitBounds(routeLayer.getBounds(), { 
-                  padding: [20, 20],
-                  maxZoom: 16
-                });
-              }
-            });
-            resizeObserver.observe(map.getContainer());
-          }
-
-          // Remove existing route layer if present
-          if (routeLayer) {
-            try { map.removeLayer(routeLayer); } catch (e) {}
-            routeLayer = null;
-          }
-
-          const coordinates = decodePolyline(data.polyline);
-          // decodePolyline returns [lng, lat]; Leaflet expects [lat, lng]
-          const latlngs = coordinates.map(c => [c[1], c[0]]);
-
-          try {
-            routeLayer = L.polyline(latlngs, { color: '#FF0000', weight: 4 }).addTo(map);
-            map.fitBounds(routeLayer.getBounds(), { 
-              padding: [20, 20],
-              maxZoom: 16,
-              animate: true
-            });
-          } catch (e) { 
-            console.error('Could not draw route:', e); 
-          }
-        } catch (e) {
-          console.error('Leaflet load/init failed:', e);
-          if (mapEl) {
-            mapEl.style.display = 'none';
-            const msg = document.createElement('p');
-            msg.textContent = 'Map is unavailable';
-            mapEl.parentNode.insertBefore(msg, mapEl);
-          }
-        }
-      };
-
-      // If the map element is already visible, render immediately, otherwise wait until it scrolls into view
-      const rect = mapEl.getBoundingClientRect();
-      if (rect.top < window.innerHeight && rect.bottom > 0) {
-        renderRoute();
-      } else if ('IntersectionObserver' in window) {
-        const obs = new IntersectionObserver((entries, observer) => {
-          if (entries[0].isIntersecting) {
-            observer.disconnect();
-            renderRoute();
-          }
-        }, { rootMargin: '200px' });
-        obs.observe(mapEl);
-      } else {
-        // fallback: load after a short delay
-        setTimeout(renderRoute, 1500);
-      }
-    } else {
-      // No polyline or no map element — hide map
-      if (mapEl) mapEl.style.display = 'none';
-    }
-  
   } catch (err) {
     console.error(err);
     document.getElementById("runName").textContent = "Error loading run data";
   }
 }
-// Polyline decoder (Google/Strava encoded polyline to [lng, lat] array)
-function decodePolyline(str, precision = 5) {
-  let index = 0, lat = 0, lng = 0, coordinates = [];
-  const factor = Math.pow(10, precision);
-
-  while (index < str.length) {
-    let result = 1, shift = 0, b;
-    do {
-      b = str.charCodeAt(index++) - 63 - 1;
-      result += b << shift;
-      shift += 5;
-    } while (b >= 0x1f);
-    lat += (result & 1 ? ~(result >> 1) : result >> 1);
-
-    result = 1;
-    shift = 0;
-    do {
-      b = str.charCodeAt(index++) - 63 - 1;
-      result += b << shift;
-      shift += 5;
-    } while (b >= 0x1f);
-    lng += (result & 1 ? ~(result >> 1) : result >> 1);
-
-    coordinates.push([lng / factor, lat / factor]);
-  }
-  return coordinates;
-}
-
   loadStrava();
   setInterval(loadStrava, 60000 * 10); // refresh every 10 minutes
 
@@ -627,26 +488,6 @@ function decodePolyline(str, precision = 5) {
       document.documentElement.dataset.theme = newTheme;
       if (themeToggleText) themeToggleText.textContent = newTheme === 'dark' ? '🌞' : '🌜';
       localStorage.setItem('theme', newTheme);
-    });
-  }
-
-  // Lazy-load Leaflet JS and CSS when needed (free OpenStreetMap tiles)
-  function loadLeafletLib() {
-    if (typeof window.L !== 'undefined') return Promise.resolve();
-    return new Promise((resolve, reject) => {
-      const css = document.createElement('link');
-      css.rel = 'stylesheet';
-      css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-      css.onload = () => {};
-      css.onerror = () => {};
-      document.head.appendChild(css);
-
-      const script = document.createElement('script');
-      script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-      script.async = true;
-      script.onload = () => resolve();
-      script.onerror = (e) => reject(new Error('Failed to load Leaflet script'));
-      document.head.appendChild(script);
     });
   }
 

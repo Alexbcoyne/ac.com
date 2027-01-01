@@ -58,22 +58,6 @@ export async function onRequest(context) {
       });
     }
 
-    // Fetch detailed activity to get the polyline
-    let polyline = null;
-    if (latest.id) {
-      try {
-        const detailRes = await fetch(`https://www.strava.com/api/v3/activities/${latest.id}`, {
-          headers: { Authorization: `Bearer ${accessToken}` }
-        });
-        if (detailRes.ok) {
-          const detailData = await detailRes.json();
-          polyline = detailData.map?.summary_polyline || null;
-        }
-      } catch (e) {
-        console.warn("Failed to fetch activity detail for polyline:", e);
-      }
-    }
-
     // Calculate workout streaks by type: Run, Gym (WeightTraining), Other, and total consecutive days
     let runStreak = 0;
     let gymStreak = 0;
@@ -170,7 +154,6 @@ export async function onRequest(context) {
       pace: paceMinPerKm,
       heartRate: latest.average_heartrate || "N/A",
       date: latest.start_date_local,
-      polyline: polyline,
       totalStreak: totalStreak,
       runStreak: runStreak,
       gymStreak: gymStreak,
