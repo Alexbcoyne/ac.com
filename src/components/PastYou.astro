@@ -1,0 +1,26 @@
+---
+import Gauge from './Gauge.astro';
+import fitness from '../data/fitness.json';
+import { fraction, number } from '../lib/format';
+const { now, then, max, period } = fitness.pastYou;
+---
+<div class="panel past">
+  <h2 class="title">You vs past you</h2>
+  <div class="muted">{period}</div>
+  <Gauge
+    width={360}
+    needles={[{ at: fraction(then.km, max), color: 'var(--sage)', long: true }, { at: fraction(now.km, max), color: 'var(--accent)' }]}
+    label={`${number(now.km)} km in ${now.label}, ${number(then.km)} km in ${then.label}, on a dial from 0 to ${max} km`}
+  />
+  <div class="scale muted" aria-hidden="true"><span>0</span><span>{max} km</span></div>
+  <div class="pair">
+    <div><div class="big accent">{number(now.km)} km</div><div class="muted">{now.label}</div></div>
+    <div><div class="big sage">{number(then.km)} km</div><div class="muted">{then.label}</div></div>
+  </div>
+</div>
+
+<style>
+  .past { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+  .scale { display: flex; justify-content: space-between; width: 100%; max-width: 360px; }
+  .pair { display: flex; gap: 32px; }
+</style>

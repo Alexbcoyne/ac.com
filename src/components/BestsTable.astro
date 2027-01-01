@@ -1,0 +1,30 @@
+---
+import bests from '../data/bests.json';
+import fitness from '../data/fitness.json';
+---
+<div class="panel">
+  <table>
+    <caption class="visually-hidden">Running bests</caption>
+    <thead><tr><th scope="col">Distance</th><th scope="col">All-time best</th><th scope="col">Set</th><th scope="col">{fitness.year} best</th></tr></thead>
+    <tbody>
+      {bests.map((b) => (
+        <tr><th scope="row">{b.distance}</th><td class="mid accent">{b.best}</td><td>{b.set}</td><td>{b.thisYear}</td></tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  table { width: 100%; border-collapse: collapse; font-size: 17px; }
+  th, td { text-align: left; padding: 14px 8px; border-bottom: 1px solid var(--line); }
+  tr:last-child > * { border-bottom: 0; }
+  thead th { color: var(--muted); font-weight: 600; font-size: 15px; }
+  tbody th { font-weight: 400; }
+  @media (max-width: 480px) {
+    .panel { padding: 8px 12px; }
+    table { font-size: 15px; }
+    th, td { padding: 12px 4px; }
+    thead th { font-size: 13px; }
+    .mid { font-size: 24px; }
+  }
+</style>

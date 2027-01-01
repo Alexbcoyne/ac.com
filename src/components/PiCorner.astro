@@ -1,0 +1,36 @@
+---
+// Phase 5 fills this in from each Pi's heartbeat.
+import Gauge from './Gauge.astro';
+const pis = [1, 2];
+const dials = ['CPU temperature', 'CPU use', 'Memory used', 'Disk used'];
+const facts = ['Uptime', 'Load average', 'Last heartbeat'];
+---
+<div class="pis stack">
+  <fieldset class="tabs">
+    <legend class="visually-hidden">Choose a Pi</legend>
+    {pis.map((n) => <label><input type="radio" name="pi" value={`pi${n}`} checked={n === 1} />Pi {n}</label>)}
+  </fieldset>
+  {pis.map((n) => (
+    <div class="pi" data-pi={`pi${n}`}>
+      <ul class="row">
+        {dials.map((label) => (
+          <li class="panel"><Gauge width={220} needles={[{ at: 0, color: 'var(--muted)' }]} /><div class="big">-</div><div class="muted">{label}</div></li>
+        ))}
+      </ul>
+      <dl class="panel">
+        <div><dt class="muted">Pi {n} status</dt><dd class="mid">Not set up yet</dd></div>
+        {facts.map((label) => <div><dt class="muted">{label}</dt><dd class="mid">-</dd></div>)}
+      </dl>
+    </div>
+  ))}
+</div>
+
+<style>
+  .pi { display: none; flex-direction: column; gap: var(--gap); }
+  .pis:has([value='pi1']:checked) [data-pi='pi1'],
+  .pis:has([value='pi2']:checked) [data-pi='pi2'] { display: flex; }
+  li { flex: 1 1 220px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  dl { margin: 0; display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; }
+  dd { margin: 0; }
+  @media (max-width: 480px) { li { flex-basis: 130px; padding: 14px 12px; } }
+</style>

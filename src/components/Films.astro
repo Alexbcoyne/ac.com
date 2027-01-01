@@ -1,0 +1,14 @@
+---
+import films from '../data/films.json';
+---
+<div class="panel">
+  <h3>Favourite films</h3>
+  <ul>{films.map((f) => <li>{f}</li>)}</ul>
+</div>
+
+<style>
+  h3 { font: 600 16px var(--body); }
+  ul { display: flex; gap: 10px; margin-top: 14px; }
+  li { flex: 1; min-width: 0; aspect-ratio: 2 / 3; display: flex; align-items: flex-end; padding: 10px; border: 2px solid var(--line); border-top: 8px solid var(--accent); border-radius: 4px; background: var(--bg-deep); font: 800 22px/1 var(--display); text-transform: uppercase; }
+  @media (max-width: 480px) { ul { gap: 6px; } li { padding: 5px; font-size: 15px; } }
+</style>

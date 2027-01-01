@@ -1,0 +1,49 @@
+---
+import fitness from '../data/fitness.json';
+const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const charts = [
+  { id: 'run', label: 'Run km', unit: 'km run', data: fitness.monthly.run },
+  { id: 'ride', label: 'Ride km', unit: 'km ridden', data: fitness.monthly.ride },
+  { id: 'gym', label: 'Gym sessions', unit: 'gym sessions', data: fitness.monthly.gym },
+];
+---
+<div class="panel chart">
+  <fieldset>
+    <legend class="visually-hidden">Show by month</legend>
+    <div class="head">
+      <strong>Last 12 months: Jan to Dec {fitness.year}</strong>
+      <div class="tabs">
+        {charts.map((c, i) => <label><input type="radio" name="chart" value={c.id} checked={i === 0} />{c.label}</label>)}
+      </div>
+    </div>
+  </fieldset>
+  {charts.map((c) => {
+    const top = Math.max(1, ...c.data);
+    return (
+      <ol class="bars" data-chart={c.id}>
+        {c.data.map((v, i) => (
+          <li>
+            <span class="value" aria-hidden="true">{v}</span>
+            <span class="bar" style={`height:${Math.round((v / top) * 170)}px`}></span>
+            <span class="month muted" aria-hidden="true">{months[i][0]}</span>
+            <span class="visually-hidden">{months[i]}: {v} {c.unit}</span>
+          </li>
+        ))}
+      </ol>
+    );
+  })}
+</div>
+
+<style>
+  .chart { display: flex; flex-direction: column; gap: 16px; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+  .bars { display: none; align-items: flex-end; gap: 6px; height: 230px; }
+  .chart:has([value='run']:checked) [data-chart='run'],
+  .chart:has([value='ride']:checked) [data-chart='ride'],
+  .chart:has([value='gym']:checked) [data-chart='gym'] { display: flex; }
+  li { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .bar { width: 100%; background: var(--accent); }
+  .value, .month { font-size: 13px; }
+  @media (max-width: 480px) { .bars { gap: 3px; } }
+</style>

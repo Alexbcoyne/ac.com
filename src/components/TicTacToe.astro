@@ -1,0 +1,21 @@
+---
+// Phase 5 connects this to the shared game. The score is the live site's on 1 January 2027.
+---
+<div class="panel game">
+  <div class="board" role="group" aria-label="Tic-tac-toe board">
+    {Array.from({ length: 9 }, (_, i) => <button type="button" disabled aria-label={`Square ${i + 1}, empty`}></button>)}
+  </div>
+  <div class="text">
+    <div class="big">Alex 3 · World 0 · Draws 5</div>
+    <p class="muted">The board is being moved in. You'll be able to play for the world soon.</p>
+  </div>
+</div>
+
+<style>
+  .game { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; }
+  .board { display: grid; grid-template-columns: repeat(3, 80px); gap: 6px; }
+  button { height: 80px; border: 0; border-radius: 4px; background: var(--ink); color: var(--bg); font: 800 48px var(--display); cursor: pointer; }
+  button:disabled { opacity: 0.55; }
+  .text { flex: 1 1 260px; }
+  .text p { margin-top: 10px; }
+</style>

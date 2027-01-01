@@ -1,0 +1,17 @@
+---
+import fitness from '../data/fitness.json';
+import { number, plural } from '../lib/format';
+---
+<div class="panel">
+  <h2 class="title">Passport stamps</h2>
+  <p class="muted">{plural(fitness.countries.length, 'country or territory', 'countries and territories')}, by number of recorded activities. Virtual rides don't count.</p>
+  <ul>
+    {fitness.countries.map((c) => <li><div class="big">{number(c.count)}</div><div>{c.name}</div></li>)}
+  </ul>
+</div>
+
+<style>
+  .muted { margin-top: 10px; }
+  ul { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; }
+  li { flex: 1 1 110px; border: 2px solid var(--accent); border-radius: var(--radius-small); padding: 14px; }
+</style>

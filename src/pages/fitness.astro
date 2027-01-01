@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import MonthlyChart from '../components/MonthlyChart.astro';
+import BestsTable from '../components/BestsTable.astro';
+import IrelandMap from '../components/IrelandMap.astro';
+import PassportStamps from '../components/PassportStamps.astro';
+import PastYou from '../components/PastYou.astro';
+import Globe from '../components/Globe.astro';
+---
+<Base title="Fitness" description="Alex Coyne's running, cycling and gym in numbers: months, bests, counties and countries.">
+  <Section no={1} name="Engine room" title="The engine room"><MonthlyChart /><BestsTable /></Section>
+  <Section no={2} name="Ireland" ownHeading>
+    <div class="row">
+      <div class="half"><IrelandMap /></div>
+      <div class="half stack"><PassportStamps /><PastYou /></div>
+    </div>
+  </Section>
+  <Section no={3} name="Globe" ownHeading><Globe /></Section>
+</Base>
+
+<style>
+  .half { flex: 1 1 440px; min-width: 0; }
+  .half:first-child { display: grid; }
+  .stack > :global(:last-child) { flex: 1; }
+  @media (max-width: 480px) { .half { flex-basis: 100%; } }
+</style>

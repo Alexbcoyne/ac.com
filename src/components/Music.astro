@@ -1,0 +1,33 @@
+---
+// Phase 4 fills this in from Spotify, with its logo and links.
+import Films from './Films.astro';
+const ranges = [['4w', 'Last 4 weeks'], ['6m', 'Last 6 months'], ['1y', 'Last year']];
+---
+<div class="row">
+  <div class="panel now">
+    <svg viewBox="0 0 100 100" width="120" height="120" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="var(--bg-deep)" /><g fill="none" stroke="var(--line)"><circle cx="50" cy="50" r="40" /><circle cx="50" cy="50" r="31" /></g><circle cx="50" cy="50" r="17" fill="var(--accent)" /><circle cx="50" cy="50" r="3" fill="var(--ink)" /></svg>
+    <div><h3 class="muted">Now playing</h3><p class="mid">Not connected yet</p><p>Spotify will show up here.</p></div>
+  </div>
+  <Films />
+</div>
+<fieldset class="tabs" disabled>
+  <legend class="visually-hidden">Time range for top artists and tracks</legend>
+  {ranges.map(([id, label], i) => <label><input type="radio" name="range" value={id} checked={i === 0} />{label}</label>)}
+</fieldset>
+<div class="row">
+  {['artists', 'tracks'].map((kind) => (
+    <div class="panel top"><h3>Top {kind}</h3><p class="muted">Spotify isn't connected yet.</p></div>
+  ))}
+</div>
+
+<style>
+  .row > :global(.panel) { flex: 1 1 320px; }
+  .now { display: flex; gap: 20px; align-items: center; }
+  .now svg { flex: none; }
+  .now .mid { margin: 4px 0; }
+  .now h3 { font-weight: 400; }
+  .top { display: flex; flex-direction: column; gap: 14px; }
+  .top h3 { font: 600 16px var(--body); }
+  .tabs:disabled label { opacity: 0.6; cursor: not-allowed; }
+  @media (max-width: 480px) { .row > :global(.panel) { flex-basis: 100%; } .now svg { width: 84px; height: 84px; } }
+</style>

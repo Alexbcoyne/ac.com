@@ -1,0 +1,44 @@
+---
+import fitness from '../data/fitness.json';
+import land from '../data/land.json';
+import { globePaths, share, HOME, EQUATOR_KM, type Point } from '../lib/globe';
+import { number } from '../lib/format';
+const { runKm, rideKm, since } = fitness.lifetime;
+const d = globePaths(land as Point[][], runKm, rideKm, HOME.lon, HOME.lat);
+---
+<div class="panel globe" data-globe data-run={runKm} data-ride={rideKm}>
+  <div class="ball">
+    <svg viewBox="-105 -105 210 210" role="img" aria-label="Globe showing lifetime running and cycling distance as two lines along the equator">
+      <circle r="100" fill="var(--bg-deep)" stroke="var(--line)" stroke-width="2" />
+      <path data-path="grid" d={d.grid} stroke="var(--grid)" stroke-width="0.5" />
+      <path data-path="land" d={d.land} stroke="var(--sage)" stroke-width="0.8" stroke-linejoin="round" />
+      <path data-path="run" d={d.run} stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" />
+      <path data-path="ride" d={d.ride} stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" />
+      <path data-path="start" d={d.start} stroke="var(--accent)" stroke-width="6" stroke-linecap="round" />
+    </svg>
+    <div class="turn" data-controls hidden>
+      <button type="button" class="button" data-turn="west">Turn west</button>
+      <button type="button" class="button" data-turn="home">Back home</button>
+      <button type="button" class="button" data-turn="east">Turn east</button>
+    </div>
+  </div>
+  <div class="facts">
+    <h2 class="title">Around the world</h2>
+    <div><div class="big accent">{number(runKm)} km run</div><div class="muted">Orange line: {share(runKm)} of the way round</div></div>
+    <div><div class="big">{number(rideKm)} km cycled</div><div class="muted">White line: {share(rideKm)} of the way round</div></div>
+    <p class="muted">Lifetime on Strava since {since}, against the {number(EQUATOR_KM)} km equator. <span data-controls hidden>Drag the globe to spin it. </span>Lines are not real routes.</p>
+  </div>
+</div>
+
+<script src="../scripts/globe.ts"></script>
+
+<style>
+  .globe { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; }
+  .ball { flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  svg { width: 100%; max-width: 460px; touch-action: pan-y; user-select: none; }
+  :global([data-globe].ready) svg { cursor: grab; }
+  path { fill: none; }
+  .turn:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .facts { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+  @media (max-width: 480px) { .ball, .facts { flex-basis: 100%; } .turn .button { padding: 0 10px; } }
+</style>

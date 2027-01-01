@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import Dials from '../components/Dials.astro';
+import ThisWeek from '../components/ThisWeek.astro';
+import Latest from '../components/Latest.astro';
+import { site } from '../data/site';
+---
+<Base>
+  <div slot="intro">
+    <h1 class="visually-hidden">{site.name}</h1>
+    <p class="intro">{site.intro}</p>
+  </div>
+  <Section no={1} name="Dials"><Dials /></Section>
+  <Section no={2} name="This week" ownHeading><ThisWeek /></Section>
+  <Section no={3} name="Latest"><Latest /></Section>
+</Base>
+
+<style>
+  .intro { font-size: 19px; }
+</style>

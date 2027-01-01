@@ -1,0 +1,24 @@
+---
+import Gauge from './Gauge.astro';
+import fitness from '../data/fitness.json';
+import { fraction, number } from '../lib/format';
+---
+<ul class="row">
+  {fitness.dials.map((d) => (
+    <li class="panel">
+      <Gauge fill={fraction(d.value, d.max)} needles={[{ at: fraction(d.value, d.max) }]} />
+      <div class="scale muted" aria-hidden="true"><span>0</span><span>{number(d.max)}</span></div>
+      <div class="big">{number(d.value)}{d.unit && ` ${d.unit}`}</div>
+      <div class="muted">{d.label}</div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  li { flex: 1 1 190px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .scale { display: flex; justify-content: space-between; width: 100%; max-width: 240px; }
+  @media (max-width: 480px) {
+    li { flex-basis: 130px; padding: 14px 12px; }
+    .big { font-size: 32px; }
+  }
+</style>

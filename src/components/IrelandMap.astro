@@ -1,0 +1,28 @@
+---
+import fitness from '../data/fitness.json';
+import map from '../data/counties.json';
+import { number, plural } from '../lib/format';
+const counts: Record<string, number> = fitness.counties;
+const active = map.counties.filter((c) => counts[c.name] > 0).sort((a, b) => counts[b.name] - counts[a.name]);
+const total = active.reduce((sum, c) => sum + counts[c.name], 0);
+// Draw filled counties last, so their outline sits on top.
+const shapes = [...map.counties.filter((c) => !counts[c.name]), ...active];
+---
+<div class="panel">
+  <h2 class="title">{plural(active.length, 'county', 'counties')} of {map.counties.length}</h2>
+  <p class="muted">{plural(total, 'recorded activity', 'recorded activities')} in Ireland. A county fills in when I train there.</p>
+  <svg viewBox={map.viewBox} role="img" aria-label={`Map of the ${map.counties.length} counties of Ireland. Filled in: ${active.map((c) => c.name).join(', ') || 'none yet'}.`}>
+    {shapes.map((c) => <path d={c.d} class:list={{ on: counts[c.name] > 0 }}><title>{c.name}{counts[c.name] ? `: ${plural(counts[c.name], 'activity', 'activities')}` : ''}</title></path>)}
+  </svg>
+  <ul>{active.map((c) => <li><strong>{c.name}</strong> {number(counts[c.name])}</li>)}</ul>
+  <p class="credit muted">Boundaries: Ordnance Survey Ireland (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), OSNI (<a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence</a>) and Natural Earth, simplified.</p>
+</div>
+
+<style>
+  .muted { margin-top: 10px; }
+  svg { width: 100%; max-width: 400px; margin: 20px auto; }
+  path { fill: var(--bg-deep); stroke: var(--sage); stroke-width: 1; stroke-linejoin: round; }
+  .on { fill: var(--accent); stroke: var(--ink); }
+  li { display: inline-flex; gap: 8px; padding: 6px 12px; border-left: 8px solid var(--accent); }
+  .credit { font-size: 13px; }
+</style>

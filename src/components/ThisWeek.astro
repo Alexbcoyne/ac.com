@@ -1,0 +1,22 @@
+---
+// Phase 3 fills this in from the sessions logged in /admin.
+---
+<div class="panel week">
+  <div class="text">
+    <h2 class="title">This week: <span data-count>-</span> of 3</h2>
+    <p class="muted">The 2027 rule: three sessions a week, run, ride or gym. A missed week resets nothing, just go again.</p>
+    <p class="muted" data-state>The session log isn't switched on yet.</p>
+  </div>
+  <div class="rings" aria-hidden="true"><span></span><span></span><span></span></div>
+  <button type="button" disabled>Tell Alex to get out</button>
+</div>
+
+<style>
+  .week { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; border-color: var(--accent); }
+  .text { flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px; }
+  .rings { display: flex; gap: 12px; }
+  .rings span { width: 56px; height: 56px; border-radius: 50%; border: 3px dashed var(--muted); }
+  button { min-height: 52px; padding: 0 28px; border: 0; border-radius: var(--radius-small); background: var(--accent); color: var(--bg); font: 800 22px var(--display); cursor: pointer; }
+  button:disabled { background: var(--line); color: var(--ink); }
+  @media (max-width: 480px) { .text { flex-basis: 100%; } button { width: 100%; } }
+</style>
