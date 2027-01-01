@@ -7,8 +7,8 @@ database and secrets. Never paste a secret into the repo or a chat.
 1. **Build command.** Workers & Pages > `ac-com` > Settings > Build configuration:
    `[ ! -f astro.config.mjs ] || npm run build`. Leave the other fields blank.
 2. **Databases.** Storage & databases > D1: create `ac-com-preview` and `ac-com`. In each, open
-   Console, paste all of `migrations/0001_init.sql` and run it once. The two database IDs are not
-   secret: they go in `wrangler.jsonc`, as `DB` under `env.preview` and `env.production`.
+   Console, paste all of `migrations/0001_init.sql` and run it once. `wrangler.jsonc` connects both
+   as `DB`, so don't add bindings in the dashboard.
 3. **Sign-in for previews.** Settings > General > Restrict previews. Then in Zero Trust > Access
    controls > Applications, open that application and copy its Audience (AUD) tag.
 4. **Preview secrets.** Settings > Variables and secrets > Preview, all as type Secret:

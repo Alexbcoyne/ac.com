@@ -3,5 +3,17 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ac-com",
   "pages_build_output_dir": "./dist",
-  "compatibility_date": "2026-12-01"
+  "compatibility_date": "2026-12-01",
+
+  // Previews and local work use the preview database. Local work keeps its own copy on disk.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "ac-com-preview", "database_id": "04b8564c-ab1b-46c4-95a5-4aea859ee1d4" }
+  ],
+  "env": {
+    "production": {
+      "d1_databases": [
+        { "binding": "DB", "database_name": "ac-com", "database_id": "044ed958-ce9e-43cd-9d28-2e7b3b34d11c" }
+      ]
+    }
+  }
 }
