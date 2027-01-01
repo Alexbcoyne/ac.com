@@ -1,0 +1,7 @@
+{
+  // Cloudflare Pages reads this file. Bindings and plain variables live here, secrets in the dashboard.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ac-com",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-12-01"
+}
