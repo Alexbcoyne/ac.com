@@ -9,17 +9,20 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check",
+    "check": "astro check && tsc -p functions",
     "test": "vitest run"
   },
   "dependencies": {
     "@fontsource/barlow": "^6.0.3",
     "@fontsource/barlow-condensed": "^6.0.3",
-    "astro": "^7.5.8"
+    "astro": "^7.5.8",
+    "jose": "^6.3.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@cloudflare/workers-types": "^5.20261229.1",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   }
 }
