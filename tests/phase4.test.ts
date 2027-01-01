@@ -121,7 +121,7 @@ describe('now playing', () => {
   it('answers the page, or says it is down', async () => {
     fake({ now: () => Response.json({ is_playing: true, item: song() }) });
     const ask = (e: object) => (nowPlaying as any)({ request: new Request(`${SITE}/api/now-playing`), env: e });
-    expect((await (await ask(env)).json()).html).toContain('Now playing');
+    expect((await (await ask(env)).json()).text).toContain('Now playing');
     cache.clear();
     const down = await ask({});
     expect(down.status).toBe(503);

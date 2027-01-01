@@ -1,15 +1,23 @@
 ---
-// functions/index.ts fills in the note. Phase 4 connects Spotify.
+// functions/index.ts fills in the data-live parts: the newest note, and the song from Spotify.
+import { nowParts } from '../lib/music';
 ---
 <div class="row">
   <div class="panel"><h3 class="muted">Latest note</h3><div data-live="latest-note"><p>The notes can't be reached right now.</p></div></div>
-  <div class="panel"><h3 class="muted">Now playing</h3><p class="mid">Not connected yet</p><p>Spotify will show up here.</p></div>
+  <div class="panel" data-live="now-brief" set:html={nowParts().text} />
 </div>
+
+<script>
+  import '../scripts/now-playing';
+</script>
 
 <style>
   .panel { flex: 1 1 420px; overflow-wrap: anywhere; }
-  h3 { font-weight: 400; }
+  .panel :global(h3) { font-weight: 400; }
+  .panel :global(a) { color: inherit; text-decoration-color: var(--sage); text-underline-offset: 3px; }
+  .panel :global(a:hover) { text-decoration-color: var(--accent); }
+  .panel :global(.listen) { display: inline-flex; align-items: center; min-height: var(--tap); margin-top: 6px; }
   .panel :global(.mid) { margin: 4px 0 6px; }
-  .panel :global(.mid a) { text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .panel :global(.mid a) { text-decoration-thickness: 2px; }
   @media (max-width: 480px) { .panel { flex-basis: 100%; } }
 </style>

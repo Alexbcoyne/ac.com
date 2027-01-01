@@ -16,17 +16,26 @@ const LOGO = '<img class="logo" src="/spotify-logo.svg" alt="Spotify" width="98"
 const link = (name: string, url?: string) => (url ? `<a href="${esc(url)}">${esc(name)}</a>` : esc(name));
 const names = (artists: Artist[]) => artists.map((a) => link(a.name, a.url)).join(', ');
 
-/** What's playing, or the last thing that was. Leave `now` out if Spotify can't be reached. */
-export function nowPanel(now?: Now): string {
+/**
+ * What's playing, or the last thing that was: the picture and the words. Leave `now` out if Spotify
+ * can't be reached. The home page shows only the words.
+ */
+export function nowParts(now?: Now): { art: string; text: string } {
   const track = now?.track;
   if (!track) {
     const [title, text] = now ? ['Nothing just now', 'The next song will show up here.'] : ['No signal', DOWN];
-    return `${RECORD}<div><h3 class="muted">Now playing</h3><p class="mid">${title}</p><p>${text}</p></div>`;
+    return { art: RECORD, text: `<div><h3 class="muted">Now playing</h3><p class="mid">${title}</p><p>${text}</p></div>` };
   }
-  const cover = track.cover
+  const art = track.cover
     ? `<a class="cover" href="${esc(track.url)}" tabindex="-1" aria-hidden="true"><img src="${esc(track.cover)}" alt="" width="120" height="120"></a>`
     : RECORD;
-  return `${cover}<div><h3 class="muted">${now.playing ? 'Now playing' : 'Last played'}</h3><p class="mid">${link(track.name, track.url)}</p><p>${names(track.artists)}</p><a class="listen" href="${esc(track.url)}" aria-label="Listen on Spotify">${LOGO}</a></div>`;
+  const text = `<div><h3 class="muted">${now.playing ? 'Now playing' : 'Last played'}</h3><p class="mid">${link(track.name, track.url)}</p><p>${names(track.artists)}</p><a class="listen" href="${esc(track.url)}" aria-label="Listen on Spotify">${LOGO}</a></div>`;
+  return { art, text };
+}
+
+export function nowPanel(now?: Now): string {
+  const { art, text } = nowParts(now);
+  return art + text;
 }
 
 /** Top artists and tracks. Every range is in the page, and the tabs pick one with CSS alone. */

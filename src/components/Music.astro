@@ -11,27 +11,7 @@ import Films from './Films.astro';
 <div class="tops" data-live="top" set:html={topPanels()} />
 
 <script>
-  // Keep the song current while someone is looking at the page.
-  const panel = document.querySelector<HTMLElement>('[data-live="now"]')!;
-  let shown = '';
-
-  async function refresh() {
-    if (document.hidden || panel.contains(document.activeElement)) return;
-    try {
-      const response = await fetch('/api/now-playing', { signal: AbortSignal.timeout(10000) });
-      if (!response.ok) throw new Error(String(response.status));
-      const { html } = (await response.json()) as { html: string };
-      if (html !== shown) panel.innerHTML = shown = html;
-    } catch {
-      // Keep the last song, but don't claim it's still on.
-      if (panel.querySelector('a')) panel.querySelector('h3')!.textContent = 'Last played';
-      shown = '';
-    }
-  }
-
-  if (!panel.querySelector('a')) refresh();
-  setInterval(refresh, 60_000);
-  document.addEventListener('visibilitychange', refresh);
+  import '../scripts/now-playing';
 </script>
 
 <style>
