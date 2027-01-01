@@ -1,0 +1,18 @@
+---
+/** A numbered page section. The number line is the heading, unless there is a `title` or the content has its own. */
+interface Props { no: number; name: string; title?: string; ownHeading?: boolean }
+const { no, name, title, ownHeading = false } = Astro.props;
+const label = String(no).padStart(2, '0');
+const Tag = title || ownHeading ? 'div' : 'h2';
+---
+<section>
+  <Tag class="num"><b>{label}</b> {name}</Tag>
+  {title && <h2 class="title">{title}</h2>}
+  <slot />
+</section>
+
+<style>
+  section { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .num { font: 600 16px var(--display); color: var(--muted); text-transform: uppercase; border-bottom: 1px dashed var(--line); padding-bottom: 4px; margin-bottom: -8px; }
+  b { color: var(--accent); font-size: 22px; font-weight: 600; margin-right: 6px; }
+</style>

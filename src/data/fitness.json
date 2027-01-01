@@ -1,0 +1,32 @@
+{
+  "asOf": "2026-12-25",
+  "year": 2026,
+  "dials": [
+    { "value": 585, "max": 1000, "unit": "km", "label": "Run in 2026" },
+    { "value": 75, "max": 1000, "unit": "km", "label": "Ridden in 2026" },
+    { "value": 42, "max": 100, "unit": "", "label": "Gym sessions in 2026" },
+    { "value": 89, "max": 200, "unit": "h", "label": "Time training in 2026" }
+  ],
+  "monthly": {
+    "run": [77, 64, 76, 61, 41, 39, 99, 112, 13, 0, 5, 0],
+    "ride": [20, 0, 0, 0, 0, 0, 12, 0, 44, 0, 0, 0],
+    "gym": [15, 14, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  },
+  "counties": { "Galway": 161 },
+  "countries": [
+    { "name": "United States", "count": 291 },
+    { "name": "Ireland", "count": 161 },
+    { "name": "Turks and Caicos", "count": 6 },
+    { "name": "Aruba", "count": 4 },
+    { "name": "Spain", "count": 1 },
+    { "name": "Mexico", "count": 1 },
+    { "name": "Costa Rica", "count": 1 }
+  ],
+  "pastYou": {
+    "period": "Running, 1 to 25 December",
+    "max": 100,
+    "now": { "label": "December 2026", "km": 0 },
+    "then": { "label": "December 2025", "km": 65.6 }
+  },
+  "lifetime": { "runKm": 2846, "rideKm": 4228, "since": "December 2018" }
+}

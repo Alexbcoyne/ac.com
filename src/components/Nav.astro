@@ -1,0 +1,25 @@
+---
+import { site, pages } from '../data/site';
+interface Props { path: string }
+const { path } = Astro.props;
+---
+<nav aria-label="Main">
+  <span class="name">{site.name}</span>
+  <ul>
+    {pages.map((p) => (
+      <li><a class="page" href={p.href} aria-current={path === p.href ? 'page' : undefined}>{p.label}</a></li>
+    ))}
+    <li><a class="out" href={`mailto:${site.email}`}>Email</a></li>
+    <li><a class="out" href={site.linkedin}>LinkedIn</a></li>
+  </ul>
+</nav>
+
+<style>
+  nav { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; border-bottom: 2px solid var(--line); padding-bottom: 16px; }
+  .name { font: 800 24px var(--display); text-transform: uppercase; }
+  ul { display: flex; flex-wrap: wrap; gap: 0 24px; align-items: center; }
+  a { display: flex; align-items: center; min-height: var(--tap); }
+  .page { padding: 0 4px; border-bottom: 3px solid transparent; font: 600 17px var(--body); text-decoration: none; }
+  .page[aria-current] { border-color: var(--accent); }
+  @media (max-width: 480px) { ul { gap: 0 18px; margin-left: -4px; } }
+</style>

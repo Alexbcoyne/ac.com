@@ -1,0 +1,18 @@
+---
+/** The dial drawing. Each needle is a fraction from 0 to 1. */
+interface Props { fill?: number; needles: { at: number; color?: string; long?: boolean }[]; label?: string; width?: number }
+const { fill, needles, label, width = 240 } = Astro.props;
+---
+<svg viewBox="0 0 200 118" style={`max-width:${width}px`} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+  <path d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="var(--line)" stroke-width="16" />
+  {!!fill && <path d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="var(--accent)" stroke-width="16" pathLength="100" stroke-dasharray={`${fill * 100} 100`} />}
+  <path d="M32 100A68 68 0 0 1 168 100" fill="none" stroke="var(--ink)" stroke-width="6" pathLength="100" stroke-dasharray="0.5 9.45" />
+  {needles.map((n) => (
+    <line x1="100" y1="100" x2={n.long ? 30 : 40} y2="100" stroke={n.color ?? 'var(--ink)'} stroke-width="5" transform={`rotate(${n.at * 180} 100 100)`} />
+  ))}
+  <circle cx="100" cy="100" r="9" fill="var(--ink)" />
+</svg>
+
+<style>
+  svg { width: 100%; }
+</style>
