@@ -27,8 +27,9 @@ database and secrets. Never paste a secret into the repo or a chat.
 1. **Sign-in for `/admin`.** Zero Trust > Access controls > Applications: add a self-hosted application
    for `alexandercoyne.com`, path `admin`, with an Allow policy for your email only. It covers
    everything under `/admin`, including the admin API. Its AUD tag goes in production's `ACCESS_AUD`.
-2. **Production secrets.** All of the above, plus the two below. The Strava ones are saved as Text
-   today: change them to Secret, or they stop applying.
+2. **Production secrets.** All of the above, plus the two below. The Strava ones and
+   `SPOTIFY_CLIENT_ID` are saved as Text today: change them to Secret, or they stop applying. Spotify's
+   `REFRESH_TOKEN` is now called `SPOTIFY_REFRESH_TOKEN`, so add it under the new name.
    - `SLACK_SIGNING_SECRET`: Slack app > Basic Information.
    - `SLACK_USER_ID`: Slack profile > Copy member ID.
 3. **The `/best` command.** Slack app > Slash Commands > Create: command `/best`, request URL
