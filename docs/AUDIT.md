@@ -68,9 +68,13 @@ database and a cache KV namespace, each separately for preview and production.
 The build command and output folder in the dashboard apply to every branch. Proposal:
 
 1. Set the `ac-com` build command to `[ ! -f astro.config.mjs ] || npm run build`. On `main` this
-   does nothing, so the live site builds as it does now.
+   runs nothing.
 2. Leave the dashboard output folder alone, and set `pages_build_output_dir = "dist"` in a
    Wrangler config file on `rebuild`.
+
+**Found on 1 January 2027:** with a build command set and the output folder blank, Cloudflare looks for
+`dist`, so any new build of the old `main` fails. The live site stays on its last good deployment, and
+the rebuild isn't affected. If the old site needs a fix before launch, sort this out first.
 
 With that file, bindings and plain variables are set in the file instead of the dashboard for
 builds from that branch. Secrets stay in the dashboard.
