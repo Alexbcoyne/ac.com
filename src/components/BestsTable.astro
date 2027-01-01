@@ -13,6 +13,8 @@ import { bestRows } from '../lib/render';
 </div>
 
 <style>
+  /* Only scrolls when a visitor's own text settings make the table too wide. */
+  .panel { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 17px; }
   table :global(:is(th, td)) { text-align: left; padding: 14px 8px; border-bottom: 1px solid var(--line); }
   table :global(tbody tr:last-child > *) { border-bottom: 0; }
