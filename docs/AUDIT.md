@@ -54,7 +54,7 @@ Names only. Whether each is set, and for which environment, is to confirm.
 |---|---|---|
 | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | Spotify | Keep |
 | `REFRESH_TOKEN` | Spotify | Renamed `SPOTIFY_REFRESH_TOKEN` |
-| `SLACK_WEBHOOK_URL`, `SLACK_HEALTH_WEBHOOK_URL` | Ping, alerts | Keep the first |
+| `SLACK_WEBHOOK_URL`, `SLACK_HEALTH_WEBHOOK_URL` | Ping, alerts | Keep both: the first for the nudge, the second for the Spotify sign-in alert |
 | `SLACK_BOT_TOKEN`, `SLACK_CHANNEL_ID`, `SLACK_USER_ID` | Tic-tac-toe | Keep |
 | `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `STRAVA_REFRESH_TOKEN` | Strava | Keep, for the weekly count |
 | `PI_AI_HOST`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`, `AC_AI_API_KEY` | AC AI | Remove at launch |

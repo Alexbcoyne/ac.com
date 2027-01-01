@@ -19,6 +19,9 @@ database and secrets. Never paste a secret into the repo or a chat.
 | `ACCESS_AUD` | the AUD tag from step 3 |
 | `SLACK_WEBHOOK_URL` | the Slack webhook the site uses today |
 | `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `STRAVA_REFRESH_TOKEN` | the same as production |
+| `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | from the app in the Spotify developer dashboard |
+| `SPOTIFY_REFRESH_TOKEN` | see "Spotify sign-in" below |
+| `SLACK_HEALTH_WEBHOOK_URL` | optional: where to say that Spotify has signed the site out |
 
 ## At launch, for production
 1. **Sign-in for `/admin`.** Zero Trust > Access controls > Applications: add a self-hosted application
@@ -44,3 +47,22 @@ database and secrets. Never paste a secret into the repo or a chat.
 - Visitor addresses are stored only as salted hashes, for 10 minutes (nudge) or a day (cheers). Expired
   ones are removed the next time anyone presses a button.
 - If the database is down, pages still load, with the built-in bests and a short message elsewhere.
+
+## Spotify sign-in
+Needed once per environment, then every six months, when Spotify signs the site out. Needs only a
+browser and a terminal with `curl`.
+
+1. In the Spotify developer dashboard, check that the app's Redirect URIs include
+   `http://127.0.0.1:8888/callback`.
+2. Open this in a browser with the client ID filled in, and approve:
+   `https://accounts.spotify.com/authorize?response_type=code&client_id=YOUR_CLIENT_ID&redirect_uri=http%3A%2F%2F127.0.0.1%3A8888%2Fcallback&scope=user-read-currently-playing%20user-read-recently-played%20user-top-read`
+3. The next page fails to load, as expected. Copy what follows `code=` in the address bar.
+4. Within a few minutes, run this, and paste the client secret when it asks for a password:
+   `curl -u "YOUR_CLIENT_ID" -d grant_type=authorization_code -d redirect_uri=http://127.0.0.1:8888/callback -d code="PASTE_CODE" https://accounts.spotify.com/api/token`
+5. Save the `refresh_token` from the answer as the secret `SPOTIFY_REFRESH_TOKEN`, then redeploy.
+
+With Node installed, `scripts/spotify-auth.mjs` does steps 2 to 4.
+
+- Answers from Spotify are kept only in Cloudflare's cache: 30 seconds for the song (2 minutes if
+  Spotify fails), 6 hours for the top lists (24 if it fails). Nothing played goes in the database.
+- The visitor's browser loads album covers from Spotify's image host. Allow it in the phase 6 headers.
