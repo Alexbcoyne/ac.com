@@ -24,25 +24,48 @@ database and secrets. Never paste a secret into the repo or a chat.
 | `SLACK_HEALTH_WEBHOOK_URL` | optional: where to say that Spotify has signed the site out |
 | `SLACK_BOT_TOKEN`, `SLACK_CHANNEL_ID`, `SLACK_USER_ID` | the same as production, for tic-tac-toe. The channel must be its ID, which starts with C, not its name |
 
-## At launch, for production
-1. **Sign-in for `/admin`.** Zero Trust > Access controls > Applications: add a self-hosted application
+## Launch checklist
+None of steps 1 to 7 changes the live site. Merging does.
+
+1. **Database.** D1 > `ac-com` > Console: run `SELECT count(*) FROM bests`. It should say 11. If it says
+   there is no such table, paste and run `migrations/0001_init.sql`.
+2. **Sign-in for `/admin`.** Zero Trust > Access controls > Applications: add a self-hosted application
    for `alexandercoyne.com`, path `admin`, with an Allow policy for your email only. It covers
-   everything under `/admin`, including the admin API. Its AUD tag goes in production's `ACCESS_AUD`.
-2. **Production secrets.** All of the above, plus the one below. The Strava ones,
-   `SPOTIFY_CLIENT_ID` and the three tic-tac-toe ones are saved as Text today: change them to Secret, or
-   they stop applying. Spotify's
-   `REFRESH_TOKEN` is now called `SPOTIFY_REFRESH_TOKEN`, so add it under the new name.
-   - `SLACK_SIGNING_SECRET`: Slack app > Basic Information.
-3. **The `/best` command.** Slack app > Slash Commands > Create: command `/best`, request URL
-   `https://alexandercoyne.com/api/slack/best`, then reinstall the app. It can't be tried on a preview,
-   because the preview's sign-in page stops Slack.
-4. **Tic-tac-toe.** The Slack app keeps sending replies to the same address, so nothing changes there.
-   Without `SLACK_SIGNING_SECRET`, Alex's replies are refused. Just before launch, check the score on the
-   live site. If it is no longer Alex 3, World 0, Draws 5, change `START` in `server/game.ts`.
+   everything under `/admin`, including the admin API. Copy its AUD tag.
+3. **Production secrets.** Settings > Variables and secrets > Production. All must be type Secret: Text
+   ones stop applying at launch.
+   - Change from Text to Secret: the three `STRAVA_` ones, `SPOTIFY_CLIENT_ID`, `SLACK_BOT_TOKEN`,
+     `SLACK_CHANNEL_ID`, `SLACK_USER_ID`. The channel must be its ID, which starts with C.
+   - Add `SPOTIFY_REFRESH_TOKEN`, the same as in Preview. It replaces `REFRESH_TOKEN`.
+   - Add `ACCESS_TEAM_DOMAIN`, the same as in Preview, and `ACCESS_AUD` from step 2.
+   - Add `SLACK_SIGNING_SECRET`, from Slack app > Basic Information.
+   - Already there: `SPOTIFY_CLIENT_SECRET`, `SLACK_WEBHOOK_URL`, `SLACK_HEALTH_WEBHOOK_URL`.
+4. **Score.** If the live game no longer says Alex 3, World 0, Draws 5, change `START` in
+   `server/game.ts`. Finish any game in progress first: the board starts empty.
+5. **Figures.** The yearly totals are as of the date in the footer. Rebuild them from a newer Strava
+   export if wanted.
+6. **Old project.** Delete the `ac-templates` Pages project if it is still there. It builds from this repo.
+7. **Way back.** In Deployments, note the current production deployment.
+8. **Launch.** Merge `rebuild` into `main`. Cloudflare builds and publishes it in a minute or two.
+
+Straight after:
+- Open all five pages. Home should show the week, the newest note and a song.
+- `/admin` asks for a sign-in. In a private window it must not open without one.
+- Make a move on `/games`, then reply in Slack with a number from 0 to 8.
+- Press the nudge once.
+- Slack app > Slash Commands > Create: command `/best`, request URL
+  `https://alexandercoyne.com/api/slack/best`, reinstall the app, then try it. If reinstalling changes
+  the bot token, save the new one and redeploy.
+
+If something is badly wrong: Deployments > the one from step 7 > menu > Rollback to this deployment. The
+old site comes back with its old settings.
+
+Once it has settled, remove what nothing uses: `REFRESH_TOKEN`, the AC AI variables and the two KV
+namespaces. They hold the old score and health check, so look before deleting.
 
 ## How it behaves
 - On a preview, a tic-tac-toe move posts to the real Slack channel, but the reply goes to the live site's
-  game, because the preview's sign-in page stops Slack. So don't reply to those.
+  game, because the preview's sign-in page stops Slack. So don't reply to those. `/best` can't be tried there either.
 - A finished game stays up for 10 seconds, then the board clears by itself. If Slack refuses the message
   about a move, the move is taken back so the game can't get stuck.
 - Changed secrets only apply to new deployments. For Preview, retry the newest deployment on the `rebuild`
@@ -55,6 +78,7 @@ database and secrets. Never paste a secret into the repo or a chat.
 - `/admin` refuses everyone if `ACCESS_TEAM_DOMAIN` or `ACCESS_AUD` is missing or wrong.
 - Visitor addresses are stored only as salted hashes, for 10 minutes (nudge) or a day (cheers). Expired
   ones are removed the next time anyone presses a button.
+- Security headers are in `server/headers.ts`. Anything loaded from another site has to be allowed there.
 - If the database is down, pages still load, with the built-in bests and a short message elsewhere.
 
 ## Connecting a Raspberry Pi
@@ -88,4 +112,4 @@ With Node installed, `scripts/spotify-auth.mjs` does steps 2 to 4.
 
 - Answers from Spotify are kept only in Cloudflare's cache: 30 seconds for the song (2 minutes if
   Spotify fails), 6 hours for the top lists (24 if it fails). Nothing played goes in the database.
-- The visitor's browser loads album covers from Spotify's image host. Allow it in the phase 6 headers.
+- The visitor's browser loads album covers from Spotify's image hosts, which `server/headers.ts` allows.

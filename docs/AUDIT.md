@@ -111,10 +111,3 @@ site were given to the owner directly.
 5. Publish only `dist/`. Today the whole repo folder is served, including `/README.md` (live).
 6. Add a real 404. Today unknown addresses show the home page with status 200 (live).
 7. Add a content security policy and frame protection (phase 6).
-
-## Launch checklist seeds
-- Redirect or retire `/ai`, `/health-check` and `/health-check.html`.
-- Point Slack's event URL at the new endpoint, or keep `/api/slack/tictactoe-webhook`.
-- Copy the tic-tac-toe score at switchover.
-- Set production secrets before merging.
-- Save the variables the rebuild keeps as Secrets, and list bindings in `wrangler.jsonc`.
