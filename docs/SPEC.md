@@ -12,6 +12,16 @@ here. Read it and re-implement it in Astro; do not ship it. Screenshots in `docs
 if present, show how it looks. If this spec and the design differ on looks, the design wins;
 on data, privacy or security, this spec wins.
 
+Agreed changes from the design (1 January 2027):
+- No listening clock, weekly or monthly listening stats, or bars beside top artists and
+  tracks. Spotify's policy bans derived listening metrics, and it gives ranks, not counts.
+- Spotify sections carry the Spotify logo and link each item to Spotify.
+- Ireland is a real map with counties filled in, not a grid of tiles. It must be readable
+  at 360px, with a text list of active counties. Use openly licensed boundaries and credit them.
+- Ireland's passport stamp shows 161, not 164: the other 3 are believed to be Zwift rides,
+  which don't count. Confirm against the Strava export.
+- Tic-tac-toe marks stay as on the live site: Alex is X, The World is O and moves first.
+
 ## Pages
 Nav: Home, Fitness, Media, Tech, Games, Email, LinkedIn. Use real routes, not tabs.
 
@@ -27,15 +37,15 @@ Nav: Home, Fitness, Media, Tech, Games, Email, LinkedIn. Use real routes, not ta
 ## Data
 | Feature | Source |
 |---|---|
-| Dials, monthly chart, bests, counties, countries, globe totals | static JSON built from the owner's Strava bulk data export; start with the numbers in the design |
-| This week (N of 3) | sessions entered in `/admin`, D1; week starts Monday, Europe/Dublin |
+| Dials, monthly chart, counties, countries, globe totals | static JSON built from the owner's Strava bulk data export; start with the numbers in the design |
+| Bests table | D1, updated by a Slack command; starts with the numbers in the design |
+| This week (N of 3) | sessions entered in `/admin`, D1; week starts Monday, Europe/Dublin; two in one day count as two |
 | Nudge button | Slack webhook, server side |
 | Notes and "Cheers to that" | notes entered in `/admin`; cheers counted in D1 |
 | Now playing, top artists/tracks (4 weeks, 6 months, 1 year) | Spotify |
-| Listening clock, weekly and monthly stats | Spotify plays saved on a schedule |
-| Favourite films | static list |
+| Favourite films | static list: Primer, Sunshine, Drive, Role Models. Styled title cards, no posters |
 | Pi corner | each Pi posts a heartbeat with its own secret token |
-| Tic-tac-toe | D1, moves validated on the server |
+| Tic-tac-toe | D1, moves validated on the server. Alex moves by replying 0-8 in Slack, as on the live site. Carry over the live score |
 
 Replace every `[placeholder]` with real data or an honest empty state. Never invent content.
 
@@ -44,12 +54,13 @@ Replace every `[placeholder]` with real data or an honest empty state. Never inv
 that user. Show no routes or start times, and places only by county and country.
 
 **Spotify.** Needs Premium. Check each endpoint is still available in Development Mode.
-Follow attribution rules. Refresh token stored as a secret. Cache responses.
+Follow attribution rules. Refresh token stored as a secret. Cache responses. Do not store plays.
+The refresh token expires six months after authorising: alert on Slack, as the live site does.
 
-**Scheduled work.** Pages Functions have no cron triggers, so saving plays needs a small
-separate Worker with a cron trigger, sharing the D1 database.
+**Slack.** Incoming requests (moves, bests command) must have a valid Slack signature, and
+only the owner's Slack user ID may act.
 
-**Rate limits.** Nudge: one per visitor per 10 minutes plus a daily cap. Limit cheers,
+**Rate limits.** Nudge: one per visitor per 10 minutes, no daily cap for now. Limit cheers,
 game moves and heartbeats too.
 
 **Pi heartbeat.** Show temperature, CPU, memory, disk, uptime, load, last seen. Never expose
@@ -58,15 +69,15 @@ IP addresses or hostnames. Mark offline after 3 missed heartbeats.
 **Admin.** Cloudflare Access on `/admin` and its API routes, including preview URLs.
 The Function also verifies the Access token.
 
-## Open question
-The current site has an AC AI chatbot at `/ai`; the design does not. Ask before keeping
-or removing it. Do not build it in the meantime.
+## Later, not in this rebuild
+- AC AI chatbot (`/ai`): left out until the owner rebuilds it on a Raspberry Pi.
+- Health check page: left out until the Pis are set up.
 
 ## Phases
 1. Audit the existing code and Pages settings into `docs/AUDIT.md`. Flag exposed keys.
 2. Scaffold, design tokens, nav, all five pages with static data.
-3. `/admin`, This week, Notes, cheers, nudge.
-4. Spotify and the scheduled Worker.
+3. `/admin`, This week, Notes, cheers, nudge, bests Slack command.
+4. Spotify.
 5. Tic-tac-toe, Pi corner.
 6. Tests, security headers, accessibility, performance, launch checklist.
 
