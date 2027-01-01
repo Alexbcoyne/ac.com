@@ -1,21 +1,75 @@
 ---
-// Phase 5 connects this to the shared game. The score is the live site's on 1 January 2027.
+// functions/games.ts fills in the data-live part with the game as it stands.
+// What is written here shows only if the database can't be reached.
+import { gamePanel } from '../lib/game';
 ---
-<div class="panel game">
-  <div class="board" role="group" aria-label="Tic-tac-toe board">
-    {Array.from({ length: 9 }, (_, i) => <button type="button" disabled aria-label={`Square ${i + 1}, empty`}></button>)}
-  </div>
-  <div class="text">
-    <div class="big">Alex 3 · World 0 · Draws 5</div>
-    <p class="muted">The board is being moved in. You'll be able to play for the world soon.</p>
-  </div>
-</div>
+<div class="panel game" data-live="game" set:html={gamePanel()} />
+
+<script>
+  import { canPlay, resultOf, scoreText, squareLabel, statusText, turn, type GameView } from '../lib/game';
+  import { send } from '../scripts/send';
+
+  const squares = [...document.querySelectorAll<HTMLButtonElement>('[data-square]')];
+  const score = document.querySelector<HTMLElement>('[data-score]')!;
+  const status = document.querySelector<HTMLElement>('[data-status]')!;
+  const write = (el: HTMLElement, text: string) => { if (el.textContent !== text) el.textContent = text; };
+  let board: string | null = null;
+  let busy = false;
+  let timer: ReturnType<typeof setTimeout>;
+
+  // Squares use aria-disabled, so a keyboard doesn't lose its place when one can't be played.
+  function paint(view: GameView) {
+    board = view.board;
+    squares.forEach((square, i) => {
+      write(square, view.board[i] === '.' ? '' : view.board[i]);
+      square.setAttribute('aria-label', squareLabel(view.board, i));
+      square.setAttribute('aria-disabled', String(!canPlay(view.board, i)));
+      square.disabled = false;
+    });
+    write(score, scoreText(view.score));
+  }
+
+  async function load(note = '') {
+    clearTimeout(timer);
+    let wait = 30_000;
+    try {
+      const response = await fetch('/api/tictactoe', { signal: AbortSignal.timeout(10_000) });
+      if (!response.ok) throw new Error(String(response.status));
+      const view = (await response.json()) as GameView;
+      if (busy) return;
+      paint(view);
+      write(status, note || statusText(view));
+      // Look more often when something is about to happen.
+      if (resultOf(view.board) || turn(view.board) === 'X') wait = 10_000;
+    } catch {
+      if (busy) return;
+      board = null;
+      squares.forEach((square) => square.setAttribute('aria-disabled', 'true'));
+      write(status, "The game can't be reached right now.");
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (!document.hidden) load(); }, wait);
+  }
+
+  squares.forEach((square, i) => square.addEventListener('click', async () => {
+    if (busy || !board || !canPlay(board, i)) return;
+    busy = true;
+    write(status, 'Sending your move…');
+    squares.forEach((other) => other.setAttribute('aria-disabled', 'true'));
+    const problem = await send('/api/tictactoe', { square: i });
+    busy = false;
+    await load(problem ?? '');
+  }));
+
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy) load(); });
+  load();
+</script>
 
 <style>
   .game { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; }
-  .board { display: grid; grid-template-columns: repeat(3, 80px); gap: 6px; }
-  button { height: 80px; border: 0; border-radius: 4px; background: var(--ink); color: var(--bg); font: 800 48px var(--display); cursor: pointer; }
-  button:disabled { opacity: 0.55; }
-  .text { flex: 1 1 260px; }
-  .text p { margin-top: 10px; }
+  .game :global(.board) { display: grid; grid-template-columns: repeat(3, 80px); gap: 6px; }
+  .game :global(button) { height: 80px; padding: 0; border: 0; border-radius: 4px; background: var(--ink); color: var(--bg); font: 800 48px var(--display); cursor: pointer; }
+  .game :global(button:disabled), .game :global([aria-disabled='true']) { background: var(--muted); cursor: default; }
+  .game :global(.text) { flex: 1 1 260px; }
+  .game :global(.text p) { margin-top: 10px; }
 </style>

@@ -18,3 +18,16 @@ export async function post(webhook: string, text: string): Promise<void> {
   });
   if (!response.ok) throw new Error(`Slack answered ${response.status}`);
 }
+
+/** Post as the site's Slack app, in the channel where the game is played. */
+export async function say(token: string, channel: string, text: string): Promise<void> {
+  const response = await fetch('https://slack.com/api/chat.postMessage', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json; charset=utf-8', authorization: `Bearer ${token}` },
+    body: JSON.stringify({ channel, text, unfurl_links: false, unfurl_media: false }),
+    signal: AbortSignal.timeout(8000),
+  });
+  // Slack answers 200 even when it refuses, and gives the reason in the body.
+  const answer = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+  if (!answer.ok) throw new Error(`Slack refused the message: ${answer.error ?? response.status}`);
+}

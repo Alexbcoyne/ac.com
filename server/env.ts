@@ -5,6 +5,10 @@ export interface Env {
   SLACK_HEALTH_WEBHOOK_URL?: string;
   SLACK_SIGNING_SECRET?: string;
   SLACK_USER_ID?: string;
+  SLACK_BOT_TOKEN?: string;
+  SLACK_CHANNEL_ID?: string;
+  PI1_TOKEN?: string;
+  PI2_TOKEN?: string;
   SPOTIFY_CLIENT_ID?: string;
   SPOTIFY_CLIENT_SECRET?: string;
   SPOTIFY_REFRESH_TOKEN?: string;
