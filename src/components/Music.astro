@@ -1,33 +1,64 @@
 ---
-// Phase 4 fills this in from Spotify, with its logo and links.
+// functions/media.ts fills in the data-live parts from Spotify.
+// What is written here shows only if Spotify can't be reached.
+import { nowPanel, topPanels } from '../lib/music';
 import Films from './Films.astro';
-const ranges = [['4w', 'Last 4 weeks'], ['6m', 'Last 6 months'], ['1y', 'Last year']];
 ---
 <div class="row">
-  <div class="panel now">
-    <svg viewBox="0 0 100 100" width="120" height="120" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="var(--bg-deep)" /><g fill="none" stroke="var(--line)"><circle cx="50" cy="50" r="40" /><circle cx="50" cy="50" r="31" /></g><circle cx="50" cy="50" r="17" fill="var(--accent)" /><circle cx="50" cy="50" r="3" fill="var(--ink)" /></svg>
-    <div><h3 class="muted">Now playing</h3><p class="mid">Not connected yet</p><p>Spotify will show up here.</p></div>
-  </div>
+  <div class="panel now" data-live="now" set:html={nowPanel()} />
   <Films />
 </div>
-<fieldset class="tabs" disabled>
-  <legend class="visually-hidden">Time range for top artists and tracks</legend>
-  {ranges.map(([id, label], i) => <label><input type="radio" name="range" value={id} checked={i === 0} />{label}</label>)}
-</fieldset>
-<div class="row">
-  {['artists', 'tracks'].map((kind) => (
-    <div class="panel top"><h3>Top {kind}</h3><p class="muted">Spotify isn't connected yet.</p></div>
-  ))}
-</div>
+<div class="tops" data-live="top" set:html={topPanels()} />
+
+<script>
+  // Keep the song current while someone is looking at the page.
+  const panel = document.querySelector<HTMLElement>('[data-live="now"]')!;
+  let shown = '';
+
+  async function refresh() {
+    if (document.hidden || panel.contains(document.activeElement)) return;
+    try {
+      const response = await fetch('/api/now-playing', { signal: AbortSignal.timeout(10000) });
+      if (!response.ok) throw new Error(String(response.status));
+      const { html } = (await response.json()) as { html: string };
+      if (html !== shown) panel.innerHTML = shown = html;
+    } catch {
+      // Keep the last song, but don't claim it's still on.
+      if (panel.querySelector('a')) panel.querySelector('h3')!.textContent = 'Last played';
+      shown = '';
+    }
+  }
+
+  if (!panel.querySelector('a')) refresh();
+  setInterval(refresh, 60_000);
+  document.addEventListener('visibilitychange', refresh);
+</script>
 
 <style>
-  .row > :global(.panel) { flex: 1 1 320px; }
+  .row > :global(.panel), .tops :global(.panel) { flex: 1 1 320px; }
   .now { display: flex; gap: 20px; align-items: center; }
-  .now svg { flex: none; }
-  .now .mid { margin: 4px 0; }
-  .now h3 { font-weight: 400; }
-  .top { display: flex; flex-direction: column; gap: 14px; }
-  .top h3 { font: 600 16px var(--body); }
-  .tabs:disabled label { opacity: 0.6; cursor: not-allowed; }
-  @media (max-width: 480px) { .row > :global(.panel) { flex-basis: 100%; } .now svg { width: 84px; height: 84px; } }
+  .now :global(svg), .now :global(.cover) { flex: none; }
+  .now :global(.cover img) { display: block; width: 120px; height: 120px; object-fit: contain; border-radius: 4px; }
+  .now > :global(div) { min-width: 0; overflow-wrap: anywhere; }
+  .now :global(.mid) { margin: 4px 0; }
+  .now :global(h3) { font-weight: 400; }
+  .now :global(.listen) { display: inline-flex; align-items: center; min-height: var(--tap); margin-top: 6px; }
+  .now :global(a), .tops :global(a) { color: inherit; text-decoration-color: var(--sage); text-underline-offset: 3px; }
+  .now :global(a:hover), .tops :global(a:hover) { text-decoration-color: var(--accent); }
+  .tops { display: flex; flex-direction: column; gap: var(--gap); }
+  .tops :global(.bar) { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+  .tops :global(.top) { display: flex; flex-direction: column; gap: 14px; }
+  .tops :global(h3) { font: 600 16px var(--body); }
+  .tops :global(ol) { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .tops :global(li) { display: flex; gap: 14px; align-items: center; min-height: var(--tap); }
+  .tops :global(.rank) { flex: none; width: 24px; color: var(--accent); font: 800 28px/1 var(--display); }
+  .tops :global(li div) { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+  .tops :global(li a) { align-self: flex-start; padding: 2px 0; }
+  .tops:has(:global([value='4w']:checked)) :global([data-range]:not([data-range='4w'])),
+  .tops:has(:global([value='6m']:checked)) :global([data-range]:not([data-range='6m'])),
+  .tops:has(:global([value='1y']:checked)) :global([data-range]:not([data-range='1y'])) { display: none; }
+  @media (max-width: 480px) {
+    .row > :global(.panel), .tops :global(.panel) { flex-basis: 100%; }
+    .now :global(svg), .now :global(.cover img) { width: 84px; height: 84px; }
+  }
 </style>

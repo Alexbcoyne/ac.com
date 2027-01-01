@@ -52,7 +52,7 @@ const server = createServer(async (req, res) => {
     });
     const data = await tokenRes.json();
     if (!data.refresh_token) throw new Error(`${tokenRes.status} ${data.error || ''}`);
-    console.log('\nSet REFRESH_TOKEN in Cloudflare to:\n\n' + data.refresh_token + '\n');
+    console.log('\nSet SPOTIFY_REFRESH_TOKEN in Cloudflare to:\n\n' + data.refresh_token + '\n');
     done('Done. The token is in your terminal; you can close this tab.');
   } catch (err) {
     console.error('Token exchange failed:', err.message);

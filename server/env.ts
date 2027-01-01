@@ -2,8 +2,12 @@
 export interface Env {
   DB?: D1Database;
   SLACK_WEBHOOK_URL?: string;
+  SLACK_HEALTH_WEBHOOK_URL?: string;
   SLACK_SIGNING_SECRET?: string;
   SLACK_USER_ID?: string;
+  SPOTIFY_CLIENT_ID?: string;
+  SPOTIFY_CLIENT_SECRET?: string;
+  SPOTIFY_REFRESH_TOKEN?: string;
   STRAVA_CLIENT_ID?: string;
   STRAVA_CLIENT_SECRET?: string;
   STRAVA_REFRESH_TOKEN?: string;
