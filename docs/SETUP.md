@@ -78,6 +78,8 @@ namespaces. They hold the old score and health check, so look before deleting.
 - `/admin` refuses everyone if `ACCESS_TEAM_DOMAIN` or `ACCESS_AUD` is missing or wrong.
 - Visitor addresses are stored only as salted hashes, for 10 minutes (nudge) or a day (cheers). Expired
   ones are removed the next time anyone presses a button.
+- Files from an older version can stay reachable for up to a week after a deployment. Cloudflare drops
+  them by itself.
 - Security headers are in `server/headers.ts`. Anything loaded from another site has to be allowed there.
 - If the database is down, pages still load, with the built-in bests and a short message elsewhere.
 

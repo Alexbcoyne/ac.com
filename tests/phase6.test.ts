@@ -13,6 +13,9 @@ describe('security headers', () => {
     const policy = out.headers.get('content-security-policy')!;
     expect(policy).toContain("default-src 'self'");
     expect(policy.split(';').filter((rule) => rule.includes('unsafe'))).toEqual([" style-src-attr 'unsafe-inline'"]);
+    expect(policy).toMatch(/script-src 'self' 'nonce-[\w-]{36}' https:\/\/static\.cloudflareinsights\.com;/);
+    const again = await run(async () => new Response('hi'));
+    expect(again.headers.get('content-security-policy')).not.toBe(policy);
   });
   it('go on failures too, without the details', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
