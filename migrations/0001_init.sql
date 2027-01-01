@@ -1,3 +1,4 @@
+-- Not used: the weekly count comes from Strava.
 CREATE TABLE sessions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   day TEXT NOT NULL,

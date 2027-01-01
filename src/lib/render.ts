@@ -15,13 +15,13 @@ export const rings = (done: number) =>
   Array.from({ length: WEEK_TARGET }, (_, i) => `<span${i < done ? ' class="done"' : ''}></span>`).join('');
 
 export function weekText(kinds: Kind[]): string {
-  if (!kinds.length) return 'Nothing logged yet this week.';
+  if (!kinds.length) return 'Nothing on Strava yet this week.';
   const names = { run: ['run', 'runs'], ride: ['ride', 'rides'], gym: ['gym session', 'gym sessions'] };
   const parts = (Object.keys(names) as Kind[]).flatMap((k) => {
     const n = kinds.filter((x) => x === k).length;
     return n ? [`${n} ${names[k][n === 1 ? 0 : 1]}`] : [];
   });
-  return `So far: ${parts.join(', ')}.${kinds.length >= WEEK_TARGET ? ' Week done.' : ''}`;
+  return `So far on Strava: ${parts.join(', ')}.${kinds.length >= WEEK_TARGET ? ' Week done.' : ''}`;
 }
 
 export const bestRows = (rows: BestRow[]) =>

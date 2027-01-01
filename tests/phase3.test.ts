@@ -11,7 +11,8 @@ import { onRequestPost as best } from '../functions/api/slack/best';
 import { signedIn } from '../server/access';
 import { bestCommand } from '../server/best-command';
 import { claim, visitorAddress } from '../server/limits';
-import { bestEntries, checkNote, checkSession, weekSessions } from '../server/store';
+import { bestEntries, checkNote } from '../server/store';
+import { sessionsIn, weekKinds } from '../server/strava';
 import bestsJson from '../src/data/bests.json';
 import { bestsTable, parseTime } from '../src/lib/bests';
 import { isDay, today, weekStart } from '../src/lib/days';
@@ -54,17 +55,56 @@ describe('days', () => {
 });
 
 describe('this week', () => {
-  it('counts Monday to Sunday, and two in a day as two', async () => {
-    for (const [day, kind] of [['2026-12-27', 'run'], ['2026-12-28', 'run'], ['2026-12-28', 'gym'], ['2027-01-03', 'gym'], ['2027-01-04', 'run']])
-      await db.prepare('INSERT INTO sessions (day, kind) VALUES (?, ?)').bind(day, kind).run();
-    const week = await weekSessions(db, '2027-01-01');
-    expect(week).toHaveLength(3);
-    expect(weekText(week.map((s) => s.kind))).toBe('So far: 1 run, 2 gym sessions. Week done.');
+  const NOW = Date.parse('2027-01-01T12:00:00Z');
+  const MIN = 60_000;
+  const env = { STRAVA_CLIENT_ID: '1', STRAVA_CLIENT_SECRET: 'client-secret', STRAVA_REFRESH_TOKEN: 'first' };
+  const act = (sport_type: string, day: string, extra = {}) => ({ sport_type, start_date_local: `${day}T07:00:00Z`, name: 'Secret route', ...extra });
+  const strava = (activities: () => object[], refresh = 'first') => {
+    const calls: { url: string; body: string }[] = [];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      calls.push({ url: String(url), body: String(init?.body ?? '') });
+      return Response.json(String(url).includes('/oauth/') ? { access_token: 'a', refresh_token: refresh } : activities());
+    });
+    return calls;
+  };
+
+  it('counts Monday to Sunday, two in a day as two, and skips virtual and private', () => {
+    const kinds = sessionsIn('2026-12-28', [
+      act('Run', '2026-12-27'), act('Run', '2026-12-28'), act('WeightTraining', '2026-12-28'), act('WeightTraining', '2027-01-03'),
+      act('Run', '2027-01-04'), act('VirtualRide', '2027-01-01'), act('Walk', '2027-01-01'), act('Ride', '2027-01-01', { visibility: 'only_me' }),
+    ]);
+    expect(weekText(kinds)).toBe('So far on Strava: 1 run, 2 gym sessions. Week done.');
   });
-  it('refuses bad sessions', () => {
-    expect(checkSession({ kind: 'run', day: '2027-01-01' }, '2027-01-01')).toEqual({ kind: 'run', day: '2027-01-01' });
-    for (const bad of [{}, { kind: 'swim', day: '2027-01-01' }, { kind: 'run', day: '2027-01-02' }, { kind: 'run', day: '2020-01-01' }, { kind: 'run', day: 5 }])
-      expect(typeof checkSession(bad, '2027-01-01')).toBe('string');
+  it('asks Strava every 15 minutes at most, and keeps only the kinds', async () => {
+    const calls = strava(() => [act('Run', '2026-12-30')]);
+    expect(await weekKinds(env, db, NOW)).toEqual(['run']);
+    expect(await weekKinds(env, db, NOW + 14 * MIN)).toEqual(['run']);
+    expect(calls).toHaveLength(2);
+    await weekKinds(env, db, NOW + 16 * MIN);
+    expect(calls).toHaveLength(4);
+    expect(JSON.stringify((await db.prepare('SELECT * FROM settings').all()).results)).not.toMatch(/Secret route|T07/);
+  });
+  it('uses the last count if Strava fails, but not for long or for a new week', async () => {
+    strava(() => [act('Run', '2026-12-30')]);
+    await weekKinds(env, db, NOW);
+    const down = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('no', { status: 500 }));
+    down.mockClear();
+    expect(await weekKinds(env, db, NOW + 20 * MIN)).toEqual(['run']);
+    expect(await weekKinds(env, db, NOW + 21 * MIN)).toEqual(['run']);
+    expect(down).toHaveBeenCalledTimes(1);
+    await expect(weekKinds(env, db, NOW + 25 * 60 * MIN)).rejects.toThrow();
+    await expect(weekKinds(env, db, Date.parse('2027-01-04T00:10:00Z'))).rejects.toThrow();
+  });
+  it('keeps a replaced token, encrypted, until the setting changes', async () => {
+    const calls = strava(() => [], 'second-token');
+    await weekKinds(env, db, NOW);
+    await weekKinds(env, db, NOW + 20 * MIN);
+    await weekKinds({ ...env, STRAVA_REFRESH_TOKEN: 'new-setting' }, db, NOW + 40 * MIN);
+    expect(calls.filter((c) => c.body).map((c) => new URLSearchParams(c.body).get('refresh_token'))).toEqual(['first', 'second-token', 'new-setting']);
+    expect(JSON.stringify((await db.prepare('SELECT * FROM settings').all()).results)).not.toContain('second-token');
+  });
+  it('fails cleanly when not set up', async () => {
+    await expect(weekKinds({}, db, NOW)).rejects.toThrow();
   });
 });
 
@@ -108,7 +148,14 @@ describe('nudge', () => {
     expect((await call(nudge, press('/api/nudge'), env())).status).toBe(429);
     expect((await call(nudge, press('/api/nudge', undefined, '203.0.113.2'), env())).status).toBe(200);
     expect(slack).toHaveBeenCalledTimes(2);
-    expect(String(slack.mock.calls[0][1]?.body)).toContain('0 of 3');
+    expect(JSON.parse(String(slack.mock.calls[0][1]?.body)).text).toBe('<!channel> Someone on your site says: get out.');
+  });
+  it('includes the count when there is one', async () => {
+    const slack = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('ok'));
+    await db.prepare("INSERT INTO settings (name, value) VALUES ('strava_week', ?)")
+      .bind(JSON.stringify({ week: weekStart(today()), at: Math.floor(Date.now() / 1000), kinds: ['run', 'gym'] })).run();
+    await call(nudge, press('/api/nudge'), env());
+    expect(String(slack.mock.calls[0][1]?.body)).toContain('This week: 2 of 3.');
   });
   it('gives the turn back if Slack fails', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response('no', { status: 500 })).mockResolvedValueOnce(new Response('ok'));

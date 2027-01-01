@@ -1,7 +1,7 @@
 import { within } from './http';
 import type { Env } from './env';
 
-export type Fill = (db: D1Database) => Promise<Record<string, string>>;
+export type Fill = (db: D1Database, env: Env) => Promise<Record<string, string>>;
 type Context = EventContext<Env, string, unknown>;
 
 /**
@@ -17,7 +17,10 @@ export async function livePage(context: Context, fills: Fill[]): Promise<Respons
   if (!page.ok || !page.headers.get('content-type')?.startsWith('text/html')) return page;
 
   const db = context.env.DB;
-  const results = await Promise.allSettled(db ? fills.map((fill) => within(3000, fill(db))) : []);
+  const work = db ? fills.map((fill) => fill(db, context.env)) : [];
+  // A slow part still finishes after the page has gone, so its answer is ready for the next visitor.
+  context.waitUntil(Promise.allSettled(work));
+  const results = await Promise.allSettled(work.map((part) => within(3000, part)));
   let rewriter = new HTMLRewriter();
   for (const result of results) {
     if (result.status === 'rejected') {

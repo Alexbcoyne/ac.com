@@ -2,7 +2,7 @@ import type { Env } from '../../server/env';
 import { error, json, sameOrigin } from '../../server/http';
 import { claim } from '../../server/limits';
 import { post } from '../../server/slack';
-import { weekSessions } from '../../server/store';
+import { weekKinds } from '../../server/strava';
 import { WEEK_TARGET } from '../../src/lib/render';
 
 const WINDOW = 600;
@@ -14,8 +14,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   try {
     turn = await claim(env.DB, 'nudge', request, WINDOW);
     if (!turn) return error('You nudged Alex already. Try again in 10 minutes.', 429, { 'retry-after': String(WINDOW) });
-    const done = (await weekSessions(env.DB)).length;
-    await post(env.SLACK_WEBHOOK_URL, `<!channel> Someone on your site says: get out. This week: ${done} of ${WEEK_TARGET}.`);
+    const week = await weekKinds(env, env.DB).then((k) => ` This week: ${k.length} of ${WEEK_TARGET}.`).catch(() => '');
+    await post(env.SLACK_WEBHOOK_URL, `<!channel> Someone on your site says: get out.${week}`);
     return json({ sent: true });
   } catch (e) {
     console.error('Nudge failed:', e);

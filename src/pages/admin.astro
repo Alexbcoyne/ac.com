@@ -1,24 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Admin" description="Private." noindex>
+<Base title="Notes admin" description="Private." noindex>
   <p role="status" data-status>Loading…</p>
-
-  <section class="panel">
-    <h2 class="mid">Log a session</h2>
-    <p class="muted">This week: <span data-week>?</span> of 3</p>
-    <form data-form="session">
-      <fieldset class="tabs">
-        <legend class="visually-hidden">What kind?</legend>
-        <label><input type="radio" name="kind" value="run" checked />Run</label>
-        <label><input type="radio" name="kind" value="ride" />Ride</label>
-        <label><input type="radio" name="kind" value="gym" />Gym</label>
-      </fieldset>
-      <label>Date <input type="date" name="day" required /></label>
-      <button class="button">Log it</button>
-    </form>
-    <ul data-list="sessions"></ul>
-  </section>
 
   <section class="panel">
     <h2 class="mid" data-note-heading>Write a note</h2>
@@ -43,7 +27,7 @@ import Base from '../layouts/Base.astro';
   form { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
   form > label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
   .wide { flex: 1 1 100%; }
-  input:not([type='radio']), textarea { min-height: var(--tap); width: 100%; padding: 8px 12px; border: 2px solid var(--sage); border-radius: var(--radius-small); background: var(--bg-deep); color: var(--ink); font: 400 16px/1.5 var(--body); }
+  input, textarea { min-height: var(--tap); width: 100%; padding: 8px 12px; border: 2px solid var(--sage); border-radius: var(--radius-small); background: var(--bg-deep); color: var(--ink); font: 400 16px/1.5 var(--body); }
   ul :global(li) { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
   ul :global(li > span) { flex: 1 1 200px; }
 </style>

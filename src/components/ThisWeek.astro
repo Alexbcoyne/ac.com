@@ -1,13 +1,13 @@
 ---
-// functions/index.ts fills in the data-live parts from the sessions logged in /admin.
-// What is written here shows only if the database can't be reached.
+// functions/index.ts fills in the data-live parts from Strava.
+// What is written here shows only if Strava or the database can't be reached.
 import { rings, WEEK_TARGET } from '../lib/render';
 ---
 <div class="panel week">
   <div class="text">
     <h2 class="title">This week: <span data-live="week-count">?</span> of {WEEK_TARGET}</h2>
     <p class="muted">The 2027 rule: three sessions a week, run, ride or gym. A missed week resets nothing, just go again.</p>
-    <p class="muted" data-live="week-text">The session log can't be reached right now.</p>
+    <p class="muted" data-live="week-text">Strava can't be reached right now.</p>
   </div>
   <div class="rings" aria-hidden="true" data-live="week-rings" set:html={rings(0)} />
   <div class="nudge">

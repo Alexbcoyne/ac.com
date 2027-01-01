@@ -4,6 +4,9 @@ export interface Env {
   SLACK_WEBHOOK_URL?: string;
   SLACK_SIGNING_SECRET?: string;
   SLACK_USER_ID?: string;
+  STRAVA_CLIENT_ID?: string;
+  STRAVA_CLIENT_SECRET?: string;
+  STRAVA_REFRESH_TOKEN?: string;
   ACCESS_TEAM_DOMAIN?: string;
   ACCESS_AUD?: string;
 }
