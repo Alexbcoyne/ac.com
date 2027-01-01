@@ -33,6 +33,9 @@ database and secrets. Never paste a secret into the repo or a chat.
    because the preview's sign-in page stops Slack.
 
 ## How it behaves
+- Changed secrets only apply to new deployments. For Preview, retry the newest deployment on the `rebuild`
+  branch. Until launch, don't retry one on `main`: it fails with `Output directory "dist" not found`. The
+  live site stays up when that happens.
 - The weekly count comes from Strava and is cached for 15 minutes. If Strava fails, the last count is
   used for up to a day, then the page says Strava can't be reached.
 - If Strava replaces the refresh token, the new one is kept in the database, encrypted. Preview and
